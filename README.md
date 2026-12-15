@@ -6,7 +6,9 @@
 
 **Offline-First Cybersecurity, Systems & Spoken English Study Studio**
 
-[![Version](https://img.shields.io/badge/version-v2.1.0-111111?style=flat-square)](https://github.com/stdnitesh) [![Platform](https://img.shields.io/badge/platform-Windows_x64-111111?style=flat-square)](#download--run)
+
+
+[![Download StdHacker v2.1.0](https://img.shields.io/badge/Download_StdHacker_v2.1.0_(Windows_.exe)-16a34a?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stdhacker/Cyber-Tutor/releases/tag/v2.1.0)
 
 </div>
 
