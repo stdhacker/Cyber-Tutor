@@ -1,0 +1,64 @@
+{
+  "name": "stdhacker",
+  "version": "2.1.0",
+  "description": "StdHacker — Practical Interactive Cybersecurity, Networking, Linux, Python, C & Excel Study Studio by Nitesh (@n1tesh_0x)",
+  "author": "Nitesh (@n1tesh_0x)",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build:exe": "tsc -b && vite build && electron-builder --win portable --x64",
+    "build:installer": "tsc -b && vite build && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "msedge-tts": "^2.1.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.6",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12",
+    "tailwindcss": "^4.1.6",
+    "typescript": "^5.8.3",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.nitesh.stdhacker",
+    "productName": "StdHacker",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "public/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "StdHacker-v${version}-Portable.exe"
+    }
+  }
+}

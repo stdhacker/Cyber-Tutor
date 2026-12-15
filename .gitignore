@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build & Bundle Outputs
+dist/
+dist-ssr/
+release/
+Old Release/
+Cyber-Tutor/
+*.tsbuildinfo
+*.exe
+
+# Confidential Passcodes, Personal Backups & Environment Files
+StdHacker-Passcodes.txt
+backup/
+.env
+.env.*
+!.env.example
+
+# Logs & Cache
+logs/
+*.log
+npm-debug.log*
+.vite/
+
+# Editor & OS Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
