@@ -37,7 +37,7 @@ This document records the complete **StdHacker (Cyber-Tutor)** architecture and 
 ## 3. Building Windows Desktop (`.exe`)
 
 ### Prerequisites
-- Node.js 20+ (`npm`)
+- Node.js 24+ (`npm`) — required by Capacitor CLI v9+
 - Windows 10/11 x64 (for packaging portable `.exe`)
 
 ### Commands
@@ -71,7 +71,7 @@ npm run cap:sync
 ```
 
 ### Cloud Build via GitHub Actions (No Local Android Studio Required)
-Workflow file: `.github/workflows/build-android-apk.yml` (runs on Ubuntu + Node 22 + Java 21 + preinstalled Android SDK).
+Workflow file: `.github/workflows/build-android-apk.yml` (runs on Ubuntu + Node 24 + Java 21 + preinstalled Android SDK).
 
 #### Required Repository Secrets (Owner-Only — Stored in GitHub Settings → Secrets → Actions)
 Before running a signed release build on a fork or new repo, the owner configures these 4 secret variables (never committed to Git):
