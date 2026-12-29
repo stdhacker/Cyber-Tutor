@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { speakAudioText } from '../../../utils/audioPlayer';
+import { copyTextToClipboard } from '../../../utils/platform';
 import { generateOfflineEnglishCoachReply } from '../../../utils/englishAiCoach';
 import { MarkdownContent } from '../../studio/MarkdownContent';
 
@@ -1299,7 +1300,7 @@ export function EnglishSpokenCoachLab({ allowSpeech = true }: { allowSpeech?: bo
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(generatedIntro);
+                      void copyTextToClipboard(generatedIntro);
                       setCopiedIntro(true);
                       setTimeout(() => setCopiedIntro(false), 1200);
                     }}

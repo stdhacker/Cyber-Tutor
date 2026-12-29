@@ -1,3 +1,4 @@
+import { App as CapacitorApp } from '@capacitor/app';
 import { ChevronsLeft } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileGateModal } from './components/auth/ProfileGateModal';
@@ -37,6 +38,7 @@ import {
   isWorkbenchAllowed,
 } from './utils/accessPolicy';
 import { setSpeechAccessEnabled } from './utils/audioPlayer';
+import { exportJsonData, isCapacitorNative } from './utils/platform';
 import { buildUserStudyContext } from './utils/userContext';
 import {
   createUserProfile,
@@ -329,6 +331,92 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Android hardware / gesture Back button handler so Back navigates cleanly instead of exiting
+  const androidBackRef = useRef({
+    appLocked: true,
+    paletteOpen: false,
+    aboutOpen: false,
+    notesOpen: false,
+    mockOpen: false,
+    aiTutorOpen: false,
+    profileModalOpen: false,
+    hasUnlockPrompt: false,
+    mobileMenuOpen: false,
+    focusView: false,
+    activeViewKind: 'overview' as ActiveView['kind'],
+  });
+  androidBackRef.current = {
+    appLocked,
+    paletteOpen,
+    aboutOpen,
+    notesOpen,
+    mockOpen,
+    aiTutorOpen,
+    profileModalOpen,
+    hasUnlockPrompt: Boolean(unlockPrompt),
+    mobileMenuOpen,
+    focusView,
+    activeViewKind: activeView.kind,
+  };
+
+  useEffect(() => {
+    if (!isCapacitorNative()) return;
+    let handle: { remove: () => Promise<void> } | null = null;
+    void CapacitorApp.addListener('backButton', () => {
+      const s = androidBackRef.current;
+      if (s.appLocked) {
+        void CapacitorApp.minimizeApp();
+        return;
+      }
+      if (s.paletteOpen) {
+        setPaletteOpen(false);
+        return;
+      }
+      if (s.hasUnlockPrompt) {
+        setUnlockPrompt(null);
+        return;
+      }
+      if (s.aboutOpen) {
+        setAboutOpen(false);
+        return;
+      }
+      if (s.notesOpen) {
+        setNotesOpen(false);
+        return;
+      }
+      if (s.mockOpen) {
+        setMockOpen(false);
+        return;
+      }
+      if (s.aiTutorOpen) {
+        setAiTutorOpen(false);
+        return;
+      }
+      if (s.profileModalOpen && activeUser) {
+        setProfileModalOpen(false);
+        return;
+      }
+      if (s.mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (s.focusView) {
+        setFocusView(false);
+        return;
+      }
+      if (s.activeViewKind !== 'overview') {
+        setActiveView({ kind: 'overview' });
+        return;
+      }
+      void CapacitorApp.minimizeApp();
+    }).then((h) => {
+      handle = h;
+    });
+    return () => {
+      void handle?.remove();
+    };
+  }, [Boolean(activeUser)]);
+
   const unlockedChapters = useMemo(
     () => ALL_BOOK_CHAPTERS.filter((ch) => isChapterUnlocked(ch, activePolicy, ALL_BOOK_CHAPTERS)),
     [activePolicy]
@@ -611,13 +699,11 @@ export default function App() {
 
   const handleExportProfile = (user: UserProfile) => {
     const safeSlug = user.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'student';
-    const blob = new Blob([JSON.stringify(user, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `stdhacker-profile-${safeSlug}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void exportJsonData(
+      `stdhacker-profile-${safeSlug}-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(user, null, 2),
+      `StdHacker Profile (${user.name})`
+    );
   };
 
   const handleImportProfileJson = (jsonText: string) => {
@@ -664,13 +750,11 @@ export default function App() {
       handleExportProfile(activeUser);
       return;
     }
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `stdhacker-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void exportJsonData(
+      `stdhacker-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(state, null, 2),
+      'StdHacker Notes & Progress Backup'
+    );
   };
 
   const handleImportBackup = (jsonText: string) => {
@@ -723,7 +807,7 @@ export default function App() {
 
   if (appLocked) {
     return (
-      <div className="auth-constant-surface relative flex h-screen w-screen overflow-hidden bg-[#06090f] text-slate-100">
+      <div className="auth-constant-surface relative flex h-[100dvh] w-screen overflow-hidden bg-[#06090f] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-slate-100">
         <AppLockModal
           isOpen
           onUnlock={handleUnlockWithPolicy}
@@ -733,7 +817,11 @@ export default function App() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
+    <div
+      className={`relative h-[100dvh] w-screen overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
+        activeTheme === 'paper' ? 'bg-white' : 'bg-[#0d1117]'
+      }`}
+    >
       <div
         id="studio-shell"
         data-theme={activeTheme}
@@ -921,7 +1009,7 @@ export default function App() {
         />
 
         <main
-          className="flex-1 overflow-y-auto px-5 py-6 sm:px-7"
+          className="flex-1 overflow-y-auto px-3.5 py-4 sm:px-7 sm:py-6"
           onScroll={(e) => {
             if (
               activeView.kind === 'chapter' &&

@@ -33,6 +33,7 @@ import type {
   WorkbenchId,
 } from '../../types/studio';
 import { speakAudioText } from '../../utils/audioPlayer';
+import { copyTextToClipboard } from '../../utils/platform';
 import { ChapterVisualExplorer } from '../explorer/ChapterVisualExplorer';
 import { ChapterAudioTeacherBar, type TopicPlayRequest } from './ChapterAudioTeacherBar';
 import { MarkdownContent } from './MarkdownContent';
@@ -578,7 +579,7 @@ export function LessonChapterView({
                       <button
                         type="button"
                         onClick={() => {
-                          navigator.clipboard.writeText(phrase);
+                          void copyTextToClipboard(phrase);
                           setCopiedIdx(idx);
                           setTimeout(() => setCopiedIdx(null), 1300);
                         }}
@@ -628,7 +629,7 @@ export function LessonChapterView({
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(snip.code);
+                        void copyTextToClipboard(snip.code);
                         setCopiedIdx(idx);
                         setTimeout(() => setCopiedIdx(null), 1300);
                       }}

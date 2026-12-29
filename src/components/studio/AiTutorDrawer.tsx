@@ -29,6 +29,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { copyTextToClipboard, openExternalUrl } from '../../utils/platform';
 import type {
   AiChatMessage,
   AiConfig,
@@ -1079,6 +1080,10 @@ export function AiTutorDrawer({
                             href={w.url}
                             target="_blank"
                             rel="noreferrer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              void openExternalUrl(w.url);
+                            }}
                             className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-300 transition hover:border-zinc-600 hover:text-white"
                           >
                             <ExternalLink className="h-2.5 w-2.5" />
@@ -1109,7 +1114,7 @@ export function AiTutorDrawer({
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard.writeText(m.content);
+                            void copyTextToClipboard(m.content);
                             setCopiedId(m.id);
                             setTimeout(() => setCopiedId(null), 1200);
                           }}

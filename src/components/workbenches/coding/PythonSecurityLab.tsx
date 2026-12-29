@@ -1,5 +1,6 @@
 import { AlertTriangle, Code2, Copy, Hash, Play, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { copyTextToClipboard } from '../../../utils/platform';
 import { PYTHON_CYBER_BLUEPRINTS } from '../../../data/pythonData';
 import { MissionBanner } from '../MissionBanner';
 
@@ -307,7 +308,7 @@ export function PythonSecurityLab() {
             <button
               type="button"
               onClick={() => {
-                navigator.clipboard.writeText(bp.code);
+                void copyTextToClipboard(bp.code);
                 setCopiedId(bp.id);
                 setTimeout(() => setCopiedId(null), 1300);
               }}

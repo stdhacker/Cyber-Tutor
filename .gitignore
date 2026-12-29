@@ -10,9 +10,15 @@ Cyber-Tutor/
 *.tsbuildinfo
 *.exe
 
-# Confidential Passcodes, Personal Backups & Environment Files
+# Confidential Passcodes, Personal Backups, Signing Keys & Environment Files
 StdHacker-Passcodes.txt
 backup/
+*.jks
+*.keystore
+*.b64
+key.properties
+android/app/release/
+android/app/build/
 .env
 .env.*
 !.env.example

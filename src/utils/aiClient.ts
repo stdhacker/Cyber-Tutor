@@ -9,6 +9,7 @@ import type {
 } from '../types/studio';
 import { retrieveBookContext } from './bookRag';
 import { getEnglishCoachSystemPrompt } from './englishAiCoach';
+import { isCapacitorNative } from './platform';
 import { formatUserContextForPrompt } from './userContext';
 
 export interface ProviderPresetMeta {
@@ -235,6 +236,65 @@ export interface OnlineAiResult {
   error?: string;
 }
 
+async function fetchLiveWebSnippetsClient(
+  query: string
+): Promise<{ title: string; url: string; snippet: string }[]> {
+  if (!isCapacitorNative() || !query.trim()) return [];
+  const results: { title: string; url: string; snippet: string }[] = [];
+  const seen = new Set<string>();
+  const stripHtml = (s: string) =>
+    String(s || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const resp = await fetch(
+      `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query.slice(0, 180))}`,
+      {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36' },
+        signal: ctrl.signal,
+      }
+    );
+    clearTimeout(timer);
+    if (resp.ok) {
+      const html = await resp.text();
+      const blocks = html.split(/class="result__body"/).slice(1, 6);
+      for (const blk of blocks) {
+        const hrefM = blk.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+        const snipM = blk.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/);
+        if (hrefM) {
+          let url = hrefM[1];
+          const uddg = url.match(/uddg=([^&]+)/);
+          if (uddg) {
+            try {
+              url = decodeURIComponent(uddg[1]);
+            } catch {
+              // keep raw
+            }
+          }
+          const title = stripHtml(hrefM[2]);
+          const snippet = snipM ? stripHtml(snipM[1]) : '';
+          if (url.startsWith('http') && !seen.has(url)) {
+            seen.add(url);
+            results.push({ title: title || url, url, snippet });
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore offline/timeout search failures
+  }
+  return results.slice(0, 4);
+}
+
 async function invokeAiTransport(payload: Record<string, unknown>): Promise<{
   ok: boolean;
   text?: string;
@@ -265,10 +325,23 @@ async function invokeAiTransport(payload: Record<string, unknown>): Promise<{
   const baseUrl = String(payload.baseUrl || '').replace(/\/+$/, '');
   const apiKey = String(payload.apiKey || '').trim();
   const model = String(payload.model || 'auto').trim();
-  const systemPrompt = String(payload.systemPrompt || '');
+  let systemPrompt = String(payload.systemPrompt || '');
   const messages = (payload.messages as { role: string; content: string }[]) || [];
   const temperature = Number(payload.temperature ?? 0.3);
   const enableWebSearch = Boolean(payload.enableWebSearch);
+  const webQuery = String(payload.webQuery || '');
+  let webSources: { title: string; url: string }[] = [];
+
+  if (enableWebSearch && providerType !== 'gemini-native' && webQuery && isCapacitorNative()) {
+    const hits = await fetchLiveWebSnippetsClient(webQuery);
+    if (hits.length > 0) {
+      webSources = hits.map((h) => ({ title: h.title, url: h.url }));
+      const formatted = hits
+        .map((h, i) => `[Web ${i + 1}] ${h.title}\nURL: ${h.url}\nSnippet: ${h.snippet}`)
+        .join('\n\n');
+      systemPrompt += `\n\nLIVE WEB SEARCH RESULTS (WWW):\n${formatted}\nCite relevant live facts cleanly.`;
+    }
+  }
 
   if (providerType === 'gemini-native') {
     const callWebGemini = async (targetModel: string, withSearch: boolean) => {
@@ -361,15 +434,25 @@ async function invokeAiTransport(payload: Record<string, unknown>): Promise<{
     clearTimeout(timer);
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, error: d?.error?.message || `HTTP ${r.status}` };
-    return {
+      return {
       ok: true,
       text: d?.choices?.[0]?.message?.content || '',
       modelUsed: d?.model || model,
+      webSources,
       latencyMs: Date.now() - t0,
     };
   } catch (err) {
     clearTimeout(timer);
-    return { ok: false, error: String((err as Error)?.message || err), latencyMs: Date.now() - t0 };
+    const msg = String((err as Error)?.message || err);
+    if (isCapacitorNative() && /127\.0\.0\.1|localhost/i.test(baseUrl)) {
+      return {
+        ok: false,
+        error:
+          'Localhost (127.0.0.1) PC proxy is not reachable on mobile. Open API Setup and pick Gemini, Groq, or OpenRouter (or use your PC LAN IP).',
+        latencyMs: Date.now() - t0,
+      };
+    }
+    return { ok: false, error: msg, latencyMs: Date.now() - t0 };
   }
 }
 

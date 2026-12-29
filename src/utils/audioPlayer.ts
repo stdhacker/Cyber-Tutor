@@ -1,3 +1,6 @@
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+import { isCapacitorNative } from './platform';
+
 export type SpeechLang = 'hi' | 'en-IN' | 'en-US' | 'auto';
 export type VoiceId = 'swara' | 'madhur' | 'neerja' | 'prabhat' | 'aria' | 'guy';
 
@@ -236,12 +239,75 @@ export function stopAllAudioPlayback() {
     }
     currentAudioEl = null;
   }
+  if (isCapacitorNative()) {
+    void TextToSpeech.stop().catch(() => undefined);
+  }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
     } catch {
       // ignore
     }
+  }
+}
+
+function splitNativeSpeechChunks(text: string, maxLen = 2800): string[] {
+  const clean = cleanTextForDisplayOrSpeech(text);
+  if (!clean) return [];
+  const sentences = clean.split(/(?<=[.!?।])\s+/);
+  const chunks: string[] = [];
+  let buf = '';
+  for (const s of sentences) {
+    if (!s) continue;
+    if ((buf + ' ' + s).trim().length <= maxLen) {
+      buf = (buf + ' ' + s).trim();
+    } else {
+      if (buf) chunks.push(buf);
+      if (s.length <= maxLen) {
+        buf = s;
+      } else {
+        for (let i = 0; i < s.length; i += maxLen) {
+          chunks.push(s.slice(i, i + maxLen));
+        }
+        buf = '';
+      }
+    }
+  }
+  if (buf) chunks.push(buf);
+  return chunks;
+}
+
+async function speakWithCapacitorTts(
+  text: string,
+  lang: 'hi' | 'en-IN' | 'en-US',
+  rate: number,
+  myToken: number
+): Promise<{ ok: boolean; source: string; error?: string }> {
+  const chunks = splitNativeSpeechChunks(text, 2800);
+  if (chunks.length === 0) return { ok: false, source: 'android-tts', error: 'Empty text' };
+
+  const locale = lang === 'hi' ? 'hi-IN' : lang === 'en-US' ? 'en-US' : 'en-IN';
+  const clampedRate = Math.min(2.0, Math.max(0.5, Number(rate) || 0.95));
+
+  try {
+    for (const chunk of chunks) {
+      if (myToken !== playbackToken) return { ok: false, source: 'android-tts' };
+      await TextToSpeech.speak({
+        text: chunk,
+        lang: locale,
+        rate: clampedRate,
+        pitch: 1.0,
+        volume: 1.0,
+        category: 'ambient',
+      });
+    }
+    return { ok: myToken === playbackToken, source: 'android-native-tts' };
+  } catch (err) {
+    return {
+      ok: false,
+      source: 'android-tts',
+      error: String((err as Error)?.message || err),
+    };
   }
 }
 
@@ -382,6 +448,14 @@ export async function speakAudioText(
       return { ok: completed, source: res.source };
     }
     return { ok: false, error: res.error || 'Audio synthesis failed.' };
+  }
+
+  // Native Android / iOS Capacitor TTS engine
+  if (isCapacitorNative()) {
+    const capRes = await speakWithCapacitorTts(clean, resolvedLang, rate, myToken);
+    if (capRes.ok || myToken !== playbackToken) {
+      return { ok: capRes.ok, source: capRes.source, error: capRes.error };
+    }
   }
 
   // Browser fallback (e.g. Vite web preview)

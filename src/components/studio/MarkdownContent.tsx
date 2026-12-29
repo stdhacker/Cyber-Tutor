@@ -2,6 +2,7 @@ import { Check, Copy, Eye, EyeOff, Lightbulb, Square, Terminal, Volume2 } from '
 import { useState, type ReactNode } from 'react';
 import type { DiagramMatchItem } from '../../data/visualDiagrams';
 import type { ReaderFontSize } from '../../types/studio';
+import { copyTextToClipboard } from '../../utils/platform';
 import { VisualDiagramView } from './VisualDiagramView';
 
 interface MarkdownContentProps {
@@ -145,7 +146,7 @@ function CodeBlock({
         <button
           type="button"
           onClick={() => {
-            navigator.clipboard.writeText(code);
+            void copyTextToClipboard(code);
             setCopied(true);
             setTimeout(() => setCopied(false), 1300);
           }}

@@ -65,7 +65,7 @@ export function TopBar({
   return (
     <header
       data-testid="studio-topbar"
-      className="relative z-20 flex h-13 shrink-0 items-center justify-between gap-3 border-b border-[#272d36] bg-[#0d1117]/95 px-4 sm:px-5"
+      className="relative z-20 flex h-13 shrink-0 items-center justify-between gap-2 border-b border-[#272d36] bg-[#0d1117]/95 px-2.5 sm:gap-3 sm:px-5"
     >
       {/* Left: 3-line Menu (Mobile always; Desktop shown cleanly when Sidebar slid closed) + Breadcrumb */}
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -111,11 +111,11 @@ export function TopBar({
           data-testid="topbar-about-dev-btn"
           onClick={onOpenAboutDeveloper}
           title="About Developer — Nitesh (@n1tesh_0x)"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2 sm:px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
         >
           <Terminal className="h-3.5 w-3.5 shrink-0 text-[#3b82f6]" />
           <span className="hidden xl:inline">About Developer</span>
-          <span className="font-mono text-[11px] text-zinc-300 xl:text-zinc-400">@n1tesh_0x</span>
+          <span className="hidden sm:inline font-mono text-[11px] text-zinc-300 xl:text-zinc-400">@n1tesh_0x</span>
         </button>
 
         {accessBadge && (
@@ -128,13 +128,13 @@ export function TopBar({
         )}
       </div>
 
-      {/* Right: Concept A Restrained Command Search + Recall + Studio Controls */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      {/* Right: Concept A Restrained Command Search + Studio Controls */}
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         <button
           type="button"
           onClick={onOpenCommandPalette}
           title="Quick Search anywhere (Ctrl + K)"
-          className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#272d36] bg-[#161b22] px-2.5 text-xs text-zinc-300 transition hover:border-zinc-500 hover:text-white"
+          className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#272d36] bg-[#161b22] px-2 sm:px-2.5 text-xs text-zinc-300 transition hover:border-zinc-500 hover:text-white"
         >
           <Search className="h-3.5 w-3.5 text-zinc-400" />
           <span className="hidden lg:inline text-zinc-400">Search topics, ports...</span>
@@ -147,7 +147,7 @@ export function TopBar({
           type="button"
           onClick={onOpenMockInterview}
           title="Start Timed Mock Test across any book"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2 sm:px-2.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
         >
           <Trophy className="h-3.5 w-3.5 text-zinc-400" />
           <span className="hidden xl:inline">Mock Test</span>
@@ -173,7 +173,7 @@ export function TopBar({
           type="button"
           onClick={onOpenNotes}
           title="Chapter Notes & Vault Backup"
-          className="relative inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-500 hover:text-white"
+          className="relative inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#272d36] bg-[#161b22] px-2 sm:px-2.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-500 hover:text-white"
         >
           <BookMarked className="h-3.5 w-3.5 text-zinc-400" />
           <span className="hidden 2xl:inline">Notes</span>
@@ -223,7 +223,7 @@ export function TopBar({
           onClick={onToggleFocus}
           aria-label="Toggle Focus View"
           title="Focus Reader View (Press F)"
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
+          className={`hidden sm:inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
             focusView
               ? 'sidebar-active-pill font-semibold'
               : 'border-[#272d36] bg-[#161b22] text-zinc-300 hover:border-zinc-500 hover:text-white'

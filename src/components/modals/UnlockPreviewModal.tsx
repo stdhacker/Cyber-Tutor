@@ -1,5 +1,6 @@
 import { ExternalLink, Github, KeyRound, Lock, Send, X } from 'lucide-react';
 import { GITHUB_UNLOCK_URL } from '../../utils/accessPolicy';
+import { openExternalUrl } from '../../utils/platform';
 import { StdHackerLogo } from '../layout/StdHackerLogo';
 
 interface UnlockPreviewModalProps {
@@ -10,14 +11,7 @@ interface UnlockPreviewModalProps {
 }
 
 function openExternalSafe(url: string) {
-  const api = (window as unknown as {
-    stdhackerAPI?: { openExternal?: (u: string) => Promise<{ ok: boolean }> };
-  }).stdhackerAPI;
-  if (api?.openExternal) {
-    void api.openExternal(url);
-  } else {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
+  void openExternalUrl(url);
 }
 
 export function UnlockPreviewModal({

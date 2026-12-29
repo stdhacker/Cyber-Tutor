@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { copyTextToClipboard, openExternalUrl } from '../../utils/platform';
 
 interface AboutDeveloperModalProps {
   isOpen: boolean;
@@ -58,14 +59,7 @@ const SOCIAL_LINKS = [
 ];
 
 function openSafeExternal(url: string) {
-  const api = (window as unknown as {
-    stdhackerAPI?: { openExternal?: (u: string) => Promise<{ ok: boolean }> };
-  }).stdhackerAPI;
-  if (api?.openExternal) {
-    void api.openExternal(url);
-  } else {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
+  void openExternalUrl(url);
 }
 
 export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProps) {
@@ -150,15 +144,8 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => {
-                      const api = (
-                        window as unknown as {
-                          stdhackerAPI?: { openExternal?: (u: string) => Promise<unknown> };
-                        }
-                      ).stdhackerAPI;
-                      if (api?.openExternal) {
-                        e.preventDefault();
-                        void openSafeExternal(s.url);
-                      }
+                      e.preventDefault();
+                      void openSafeExternal(s.url);
                     }}
                     className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-left text-xs transition hover:border-zinc-600 hover:bg-zinc-900"
                   >
@@ -180,15 +167,8 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
               <a
                 href="mailto:ethicalhackerzyx@gmail.com"
                 onClick={(e) => {
-                  const api = (
-                    window as unknown as {
-                      stdhackerAPI?: { openExternal?: (u: string) => Promise<unknown> };
-                    }
-                  ).stdhackerAPI;
-                  if (api?.openExternal) {
-                    e.preventDefault();
-                    void openSafeExternal('mailto:ethicalhackerzyx@gmail.com');
-                  }
+                  e.preventDefault();
+                  void openSafeExternal('mailto:ethicalhackerzyx@gmail.com');
                 }}
                 className="flex items-center gap-2 min-w-0 text-left hover:text-white"
               >
@@ -203,7 +183,7 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
               <button
                 type="button"
                 onClick={() => {
-                  navigator.clipboard.writeText('ethicalhackerzyx@gmail.com');
+                  void copyTextToClipboard('ethicalhackerzyx@gmail.com');
                   setCopiedEmail(true);
                   setTimeout(() => setCopiedEmail(false), 1400);
                 }}
