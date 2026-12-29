@@ -17,6 +17,10 @@ const config: CapacitorConfig = {
       // Routes fetch() through Android native HttpURLConnection to eliminate WebView CORS errors
       enabled: true,
     },
+    SystemBars: {
+      style: 'DARK',
+      initialViewportFitValueHint: 'cover',
+    },
   },
 };
 
