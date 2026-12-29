@@ -9,6 +9,7 @@ import {
   SkipForward,
   Square,
   Volume2,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -37,6 +38,7 @@ interface ChapterAudioTeacherBarProps {
   topicPlayRequest?: TopicPlayRequest | null;
   stopRequestNonce?: number;
   onPlayingHeadingChange?: (heading: string | null) => void;
+  onCollapse?: () => void;
 }
 
 export function ChapterAudioTeacherBar({
@@ -48,6 +50,7 @@ export function ChapterAudioTeacherBar({
   topicPlayRequest,
   stopRequestNonce = 0,
   onPlayingHeadingChange,
+  onCollapse,
 }: ChapterAudioTeacherBarProps) {
   const initialMode: AudioTeacherMode =
     defaultLanguageMode ?? (trackId === 'english' ? 'bilingual' : 'explain-hindi');
@@ -267,32 +270,32 @@ export function ChapterAudioTeacherBar({
       : '';
 
   return (
-    <div className="mt-4 space-y-2">
-      <div className="flex flex-col gap-2.5 rounded-xl border border-cyan-500/30 bg-slate-950/90 px-3.5 py-3 text-xs">
+    <div className="space-y-2">
+      <div className="flex flex-col gap-2 rounded-lg border border-zinc-800 bg-zinc-950/90 px-3 py-2.5 text-xs">
         {/* Top Row: Status + Playback Controls + Topic Picker */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900">
               {loadingAudio ? (
-                <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-200" />
               ) : (
-                <Volume2 className="h-4 w-4 text-cyan-300" />
+                <Volume2 className="h-3.5 w-3.5 text-zinc-200" />
               )}
             </div>
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-white">Neural Audio Teacher</span>
-                <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                  Topic {activeIdx + 1}/{segments.length}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-white">Neural Audio Teacher</span>
+                <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                  {activeIdx + 1}/{segments.length}
                 </span>
                 {sourceBadge && (
-                  <span className="hidden md:inline rounded bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                  <span className="hidden md:inline rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-emerald-400">
                     {sourceBadge}
                   </span>
                 )}
               </div>
-              <div className="truncate text-[11px] text-slate-400 max-w-[360px]">
+              <div className="truncate text-[11px] text-zinc-400 max-w-[340px]">
                 {playing
                   ? langMode === 'explain-hindi'
                     ? `Explaining in Hindi: ${currentSeg?.title}`
@@ -311,7 +314,7 @@ export function ChapterAudioTeacherBar({
               disabled={activeIdx <= 0}
               onClick={() => void playFromIndex(Math.max(0, activeIdx - 1))}
               title="Previous Topic"
-              className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:text-white disabled:opacity-35"
+              className="rounded-md border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-300 hover:text-white disabled:opacity-35"
             >
               <SkipBack className="h-3.5 w-3.5" />
             </button>
@@ -320,11 +323,11 @@ export function ChapterAudioTeacherBar({
               <button
                 type="button"
                 onClick={() => void playFromIndex(activeIdx)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-cyan-400"
+                className="btn-primary-mono inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold"
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3 w-3" />
                 {activeIdx > 0
-                  ? `Play Topic #${activeIdx + 1}`
+                  ? `Play #${activeIdx + 1}`
                   : langMode === 'explain-hindi'
                   ? 'Explain in Hindi'
                   : 'Listen Chapter'}
@@ -333,7 +336,7 @@ export function ChapterAudioTeacherBar({
               <button
                 type="button"
                 onClick={handleStop}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/90 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-400"
+                className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-500"
               >
                 <Square className="h-3 w-3 fill-white" />
                 Stop
@@ -345,14 +348,14 @@ export function ChapterAudioTeacherBar({
               disabled={activeIdx >= segments.length - 1}
               onClick={() => void playFromIndex(Math.min(segments.length - 1, activeIdx + 1))}
               title="Next Topic"
-              className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:text-white disabled:opacity-35"
+              className="rounded-md border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-300 hover:text-white disabled:opacity-35"
             >
               <SkipForward className="h-3.5 w-3.5" />
             </button>
 
-            {/* Jump directly to any Topic! */}
-            <div className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-slate-900 px-2 py-1 text-[11px]">
-              <ListTree className="h-3 w-3 shrink-0 text-cyan-400" />
+            {/* Jump directly to any Topic */}
+            <div className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px]">
+              <ListTree className="h-3 w-3 shrink-0 text-zinc-400" />
               <select
                 aria-label="Jump to Topic"
                 value={activeIdx}
@@ -361,11 +364,11 @@ export function ChapterAudioTeacherBar({
                   setActiveIdx(chosenIdx);
                   void playFromIndex(chosenIdx);
                 }}
-                className="bg-transparent text-cyan-100 outline-none max-w-[210px]"
+                className="bg-transparent text-zinc-200 outline-none max-w-[190px]"
               >
                 {segments.map((seg, idx) => (
-                  <option key={seg.id} value={idx} className="bg-slate-900 text-slate-100">
-                    {idx + 1}. {seg.title.slice(0, 44)}
+                  <option key={seg.id} value={idx} className="bg-zinc-900 text-zinc-100">
+                    {idx + 1}. {seg.title.slice(0, 42)}
                   </option>
                 ))}
               </select>
@@ -373,11 +376,11 @@ export function ChapterAudioTeacherBar({
           </div>
         </div>
 
-        {/* Bottom Control Strip: Mode, Voice, Single-Topic vs Auto-Next, Speed, Script */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
+        {/* Bottom Control Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px]">
-              <Languages className="h-3 w-3 text-cyan-400" />
+            <div className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px]">
+              <Languages className="h-3 w-3 text-zinc-400" />
               <select
                 aria-label="Audio Language Mode"
                 value={langMode}
@@ -386,24 +389,24 @@ export function ChapterAudioTeacherBar({
                   setActiveIdx(0);
                   setLangMode(e.target.value as AudioTeacherMode);
                 }}
-                className="bg-transparent text-slate-200 outline-none"
+                className="bg-transparent text-zinc-200 outline-none"
               >
-                <option value="explain-hindi" className="bg-slate-900">
+                <option value="explain-hindi" className="bg-zinc-900">
                   Hindi Mein Samjhao (Translate)
                 </option>
-                <option value="bilingual" className="bg-slate-900">
+                <option value="bilingual" className="bg-zinc-900">
                   Dual: English + Hindi Samjho
                 </option>
-                <option value="english" className="bg-slate-900">
+                <option value="english" className="bg-zinc-900">
                   English Read Aloud
                 </option>
-                <option value="samjho" className="bg-slate-900">
+                <option value="samjho" className="bg-zinc-900">
                   SAMJHO (Hindi Quick)
                 </option>
               </select>
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px]">
+            <div className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px]">
               <Mic className="h-3 w-3 text-emerald-400" />
               <select
                 aria-label="Neural Voice"
@@ -418,14 +421,14 @@ export function ChapterAudioTeacherBar({
                     setEnglishVoice(picked);
                   }
                 }}
-                className="bg-transparent text-emerald-200 outline-none max-w-[180px]"
+                className="bg-transparent text-zinc-200 outline-none max-w-[175px]"
               >
                 {VOICE_PRESETS.filter((v) =>
                   langMode === 'explain-hindi' || langMode === 'samjho'
                     ? v.lang === 'hi'
                     : v.lang !== 'hi'
                 ).map((v) => (
-                  <option key={v.id} value={v.id} className="bg-slate-900">
+                  <option key={v.id} value={v.id} className="bg-zinc-900">
                     {v.label}
                   </option>
                 ))}
@@ -436,56 +439,63 @@ export function ChapterAudioTeacherBar({
               aria-label="Playback Speed"
               value={rate}
               onChange={(e) => setRate(Number(e.target.value))}
-              className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] font-mono text-amber-300 outline-none"
+              className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] font-mono text-zinc-200 outline-none"
             >
-              <option value={0.75}>0.75x Slow</option>
+              <option value={0.75}>0.75x</option>
               <option value={0.95}>0.95x</option>
               <option value={1.0}>1.0x</option>
-              <option value={1.2}>1.2x Fast</option>
+              <option value={1.2}>1.2x</option>
             </select>
 
             <button
               type="button"
               onClick={() => setSingleTopicOnly((v) => !v)}
               title="Toggle between reading only the selected topic vs continuing automatically"
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
                 singleTopicOnly
-                  ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
-                  : 'border-slate-800 bg-slate-900 text-slate-300 hover:text-white'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
+                  : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white'
               }`}
             >
-              {singleTopicOnly ? 'Stop After 1 Topic' : 'Auto-Continue Topics'}
+              {singleTopicOnly ? 'Single Topic' : 'Auto-Continue'}
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-[10px] text-slate-500">
-              Tip: Click 🔊 beside any heading below to jump directly!
-            </span>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowTranscript((v) => !v)}
               title="Show live Hindi/English Teacher script"
-              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] transition ${
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition ${
                 showTranscript
-                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-100'
-                  : 'border-slate-800 bg-slate-900 text-slate-300 hover:text-white'
+                  ? 'border-white bg-zinc-800 text-white'
+                  : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white'
               }`}
             >
               <FileText className="h-3 w-3" />
               Script
             </button>
+            {onCollapse && (
+              <button
+                type="button"
+                onClick={onCollapse}
+                title="Hide Audio Teacher bar"
+                className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900 p-1 text-zinc-400 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {showTranscript && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3 text-xs leading-relaxed text-slate-200">
-          <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-200">
+          <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
             <span>
-              Teacher Live Spoken Script ({langMode === 'explain-hindi' ? 'Translated to Hindi' : 'Current Topic'})
+              Live Spoken Script ({langMode === 'explain-hindi' ? 'Hindi Translation' : 'Current Topic'})
             </span>
-            <span>
+            <span className="font-mono">
               Topic {activeIdx + 1}/{segments.length}: {currentSeg?.title}
             </span>
           </div>

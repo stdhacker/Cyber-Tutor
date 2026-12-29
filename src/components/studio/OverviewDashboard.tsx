@@ -4,6 +4,7 @@ import {
   BookOpen,
   Flame,
   FlaskConical,
+  Lock,
   Play,
   ShieldCheck,
   Target,
@@ -13,7 +14,12 @@ import { useMemo } from 'react';
 import { getVolumesForTrack } from '../../data/bookRegistry';
 import { TRACKS, WORKBENCHES } from '../../data/catalog';
 import type { AccessPolicy, BookChapter, TrackId, WorkbenchId } from '../../types/studio';
-import { isTrackAllowed, isVolumeAllowed, isWorkbenchAllowed } from '../../utils/accessPolicy';
+import {
+  isChapterUnlocked,
+  isTrackAllowed,
+  isVolumeAllowed,
+  isWorkbenchAllowed,
+} from '../../utils/accessPolicy';
 
 interface OverviewDashboardProps {
   chapters: BookChapter[];
@@ -28,6 +34,7 @@ interface OverviewDashboardProps {
   onOpenWorkbench: (workbenchId: WorkbenchId) => void;
   onOpenRoadmap: () => void;
   onOpenAboutDeveloper: () => void;
+  onRequestUnlock?: (title: string, reason?: string) => void;
 }
 
 function computeStudyStreak(dates: string[]): number {
@@ -60,6 +67,7 @@ export function OverviewDashboard({
   onOpenWorkbench,
   onOpenRoadmap,
   onOpenAboutDeveloper,
+  onRequestUnlock,
 }: OverviewDashboardProps) {
   const streakDays = useMemo(() => computeStudyStreak(studyDates), [studyDates]);
 
@@ -68,14 +76,19 @@ export function OverviewDashboard({
     [accessPolicy]
   );
 
-  const allowedWorkbenches = useMemo(
+  const unlockedWorkbenches = useMemo(
     () => WORKBENCHES.filter((w) => isWorkbenchAllowed(w, accessPolicy)),
     [accessPolicy]
   );
 
+  const unlockedChapters = useMemo(
+    () => chapters.filter((c) => isChapterUnlocked(c, accessPolicy, chapters)),
+    [chapters, accessPolicy]
+  );
+
   const visibleDoneCount = useMemo(
-    () => chapters.filter((c) => completedChapters.includes(c.id)).length,
-    [chapters, completedChapters]
+    () => unlockedChapters.filter((c) => completedChapters.includes(c.id)).length,
+    [unlockedChapters, completedChapters]
   );
 
   const weakChapters = useMemo(() => {
@@ -84,34 +97,34 @@ export function OverviewDashboard({
       if (!sc || sc.total <= 0) continue;
       const pct = Math.round((sc.correct / sc.total) * 100);
       if (pct < 60) {
-        const ch = chapters.find((c) => c.id === id);
+        const ch = unlockedChapters.find((c) => c.id === id);
         if (ch) weak.push({ chapter: ch, pct, correct: sc.correct, total: sc.total });
       }
     }
     return weak.sort((a, b) => a.pct - b.pct).slice(0, 6);
-  }, [quizScores, chapters]);
+  }, [quizScores, unlockedChapters]);
 
   const totalTested = useMemo(
-    () => chapters.filter((c) => Boolean(quizScores[c.id])).length,
-    [chapters, quizScores]
+    () => unlockedChapters.filter((c) => Boolean(quizScores[c.id])).length,
+    [unlockedChapters, quizScores]
   );
-  const overallPct = Math.round((visibleDoneCount / Math.max(1, chapters.length)) * 100);
+  const overallPct = Math.round((visibleDoneCount / Math.max(1, unlockedChapters.length)) * 100);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      {/* Clean Editorial Monochrome Hero */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
+      {/* Clean Editorial Concept A Hero */}
+      <div className="rounded-xl border border-[#272d36] bg-[#161b22] p-6">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-zinc-200" />
-              StdHacker Studio v2.1 • {activeUserName ? `Welcome back, ${activeUserName}` : 'Study Studio'}
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#272d36] bg-[#0d1117] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#3b82f6]" />
+              StdHacker Studio v3.0 • {activeUserName ? `Welcome back, ${activeUserName}` : 'Study Studio'}
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Focused Study &amp; Practical Labs
             </h1>
             <p className="text-sm leading-relaxed text-zinc-300">
-              {chapters.length} unlocked chapters in {accessPolicy.label} ({accessPolicy.summary})
+              {unlockedChapters.length} unlocked chapters ({chapters.length} total syllabus) — {accessPolicy.summary}
             </p>
           </div>
 
@@ -124,14 +137,14 @@ export function OverviewDashboard({
               <Play className="h-3.5 w-3.5" />
               Continue Next Chapter
             </button>
-            {allowedWorkbenches[0] && (
+            {unlockedWorkbenches[0] && (
               <button
                 type="button"
-                onClick={() => onOpenWorkbench(allowedWorkbenches[0].id)}
+                onClick={() => onOpenWorkbench(unlockedWorkbenches[0].id)}
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
               >
                 <FlaskConical className="h-3.5 w-3.5" />
-                Open {allowedWorkbenches[0].shortTitle}
+                Open {unlockedWorkbenches[0].shortTitle}
               </button>
             )}
           </div>
@@ -161,7 +174,7 @@ export function OverviewDashboard({
           <div className="flex items-baseline justify-between">
             <span className="text-2xl font-bold text-white">{overallPct}%</span>
             <span className="font-mono text-xs text-zinc-400">
-              {visibleDoneCount}/{chapters.length} ch • {totalTested} tested
+              {visibleDoneCount}/{unlockedChapters.length} open • {totalTested} tested
             </span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
@@ -211,19 +224,17 @@ export function OverviewDashboard({
             Book Library &amp; Volumes
           </div>
           <span className="font-mono text-xs text-zinc-400">
-            {visibleDoneCount} / {chapters.length} chapters completed
+            {visibleDoneCount} / {unlockedChapters.length} unlocked completed
           </span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           {allowedTracks.map((track) => {
-            const trackCh = chapters.filter((c) => c.trackId === track.id);
+            const trackCh = unlockedChapters.filter((c) => c.trackId === track.id);
             const trackDone = trackCh.filter((c) => completedChapters.includes(c.id)).length;
             const trackPct =
               trackCh.length > 0 ? Math.round((trackDone / trackCh.length) * 100) : 0;
-            const volumes = getVolumesForTrack(track.id).filter((v) =>
-              isVolumeAllowed(track.id, v.volumeId, accessPolicy)
-            );
+            const volumes = getVolumesForTrack(track.id);
 
             return (
               <div
@@ -263,17 +274,36 @@ export function OverviewDashboard({
                       Volumes / Parts
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {volumes.map((v) => (
-                        <button
-                          key={v.volumeId}
-                          type="button"
-                          onClick={() => onSelectTrackVolume(track.id, v.volumeId)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
-                        >
-                          <span>{v.volumeLabel}</span>
-                          <span className="font-mono text-[10px] text-zinc-400">({v.count})</span>
-                        </button>
-                      ))}
+                      {volumes.map((v) => {
+                        const volOpen = isVolumeAllowed(track.id, v.volumeId, accessPolicy);
+                        return (
+                          <button
+                            key={v.volumeId}
+                            type="button"
+                            onClick={() => {
+                              if (!volOpen) {
+                                onRequestUnlock?.(
+                                  `${track.shortName} — ${v.volumeLabel}`,
+                                  'Preview Mode (6147) includes Volume 1 (first 3 chapters + 1 Lab) per subject. Unlock full volumes on GitHub!'
+                                );
+                                return;
+                              }
+                              onSelectTrackVolume(track.id, v.volumeId);
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                              volOpen
+                                ? 'border-zinc-800 bg-zinc-950 text-zinc-200 hover:border-zinc-500 hover:text-white'
+                                : 'border-zinc-800/70 bg-zinc-950/60 text-zinc-500 hover:border-amber-500/40 hover:text-zinc-300'
+                            }`}
+                          >
+                            {!volOpen && <Lock className="h-3 w-3 text-amber-400" />}
+                            <span>{v.volumeLabel}</span>
+                            <span className="font-mono text-[10px] text-zinc-400">
+                              ({volOpen ? `${Math.min(v.count, accessPolicy.maxChaptersPerVolume ?? v.count)}/${v.count}` : v.count})
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : (
@@ -293,9 +323,11 @@ export function OverviewDashboard({
 
       {/* Interactive Workbenches Strip */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-200">
-          <FlaskConical className="h-4 w-4 text-emerald-400" />
-          All {allowedWorkbenches.length} Interactive Workbenches
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-200">
+          <span className="inline-flex items-center gap-2">
+            <FlaskConical className="h-4 w-4 text-emerald-400" />
+            Interactive Workbenches ({unlockedWorkbenches.length} / {WORKBENCHES.length} Unlocked)
+          </span>
         </div>
         {[
           { label: 'Networking Vol 1 (L1–L4 Foundations)', ids: ['net-topology', 'net-routing-vlan', 'net-subnet', 'net-tcp'] },
@@ -305,24 +337,44 @@ export function OverviewDashboard({
           { label: 'Linux, Windows, Python, C, Excel & English', ids: ['linux-terminal', 'linux-perms', 'linux-systemd-logs', 'linux-bash', 'win-cli-reg', 'win-events', 'win-ad-kerberos', 'python-sec', 'c-memory', 'excel-lab', 'eng-coach-lab'] },
         ].map((grp) => {
           const groupWorkbenches = grp.ids
-            .map((id) => allowedWorkbenches.find((w) => w.id === id))
-            .filter((w): w is NonNullable<typeof w> => Boolean(w));
+            .map((id) => WORKBENCHES.find((w) => w.id === id))
+            .filter((w): w is NonNullable<typeof w> => w !== undefined)
+            .filter((w) => isTrackAllowed(w.trackId, accessPolicy));
           if (groupWorkbenches.length === 0) return null;
           return (
             <div key={grp.label} className="space-y-1.5">
               <div className="text-[11px] font-medium text-zinc-400">{grp.label}</div>
               <div className="flex flex-wrap gap-2">
-                {groupWorkbenches.map((wb) => (
-                  <button
-                    key={wb.id}
-                    type="button"
-                    onClick={() => onOpenWorkbench(wb.id)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-left text-xs transition hover:border-zinc-500 hover:text-white"
-                  >
-                    <span className="font-mono text-[10px] text-zinc-400 mr-1.5">{wb.badge}</span>
-                    <span className="font-medium text-white">{wb.shortTitle}</span>
-                  </button>
-                ))}
+                {groupWorkbenches.map((wb) => {
+                  const wbOpen = isWorkbenchAllowed(wb, accessPolicy);
+                  return (
+                    <button
+                      key={wb.id}
+                      type="button"
+                      onClick={() => {
+                        if (!wbOpen) {
+                          onRequestUnlock?.(
+                            wb.title,
+                            'Preview Mode (6147) includes 1 Lab per book in Volume 1. Unlock all 26 Labs on GitHub!'
+                          );
+                          return;
+                        }
+                        onOpenWorkbench(wb.id);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-left text-xs transition ${
+                        wbOpen
+                          ? 'border-zinc-800 bg-zinc-950 hover:border-zinc-500 hover:text-white'
+                          : 'border-zinc-800/70 bg-zinc-950/60 text-zinc-500 opacity-75 hover:border-amber-500/40'
+                      }`}
+                    >
+                      {!wbOpen && <Lock className="h-3 w-3 shrink-0 text-amber-400" />}
+                      <span className="font-mono text-[10px] text-zinc-400">{wb.badge}</span>
+                      <span className={`font-medium ${wbOpen ? 'text-white' : 'text-zinc-400'}`}>
+                        {wb.shortTitle}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );

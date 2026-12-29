@@ -1,4 +1,4 @@
-import { Check, Copy, Lightbulb, Square, Terminal, Volume2 } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, Lightbulb, Square, Terminal, Volume2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { DiagramMatchItem } from '../../data/visualDiagrams';
 import type { ReaderFontSize } from '../../types/studio';
@@ -13,6 +13,10 @@ interface MarkdownContentProps {
   onSpeakHeading?: (headingText: string, lineIdx: number) => void;
   onStopAudio?: () => void;
   activeSpeakingHeading?: string | null;
+  onToggleVisualizeHeading?: (headingText: string, lineIdx: number) => void;
+  canVisualizeHeading?: (headingText: string) => boolean;
+  activeVisualizeLine?: number | null;
+  renderInlineVisualizer?: (headingText: string, lineIdx: number) => ReactNode;
 }
 
 const SCALE_TOKENS: Record<
@@ -160,13 +164,17 @@ function CodeBlock({
 
 export function MarkdownContent({
   markdown,
-  showSamjho = true,
+  showSamjho = false,
   inlineDiagrams = [],
   compact = false,
   fontSize = 'md',
   onSpeakHeading,
   onStopAudio,
   activeSpeakingHeading = null,
+  onToggleVisualizeHeading,
+  canVisualizeHeading,
+  activeVisualizeLine = null,
+  renderInlineVisualizer,
 }: MarkdownContentProps) {
   const scale = SCALE_TOKENS[compact ? 'sm' : fontSize];
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
@@ -329,31 +337,59 @@ export function MarkdownContent({
         Boolean(onSpeakHeading) &&
         !compact &&
         !/^chapter\s+\d+\s+questions/i.test(cleanHeadingText);
+      const canShowVisualize =
+        Boolean(onToggleVisualizeHeading) &&
+        !compact &&
+        level >= 2 &&
+        !/^(chapter\s+\d+\s+(questions|summary)|section\s+[a-d]|answer key)/i.test(cleanHeadingText) &&
+        (canVisualizeHeading ? canVisualizeHeading(cleanHeadingText) : true);
+      const isVisualOpen = canShowVisualize && activeVisualizeLine === headingLine;
 
-      const renderSpeakPill = () =>
-        canShowSpeak ? (
-          isPlayingThis ? (
-            <button
-              type="button"
-              onClick={() => onStopAudio?.()}
-              title="Stop speaking this topic"
-              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-500/50 bg-rose-500/20 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/30"
-            >
-              <Square className="h-2.5 w-2.5 fill-rose-200" />
-              Stop Topic
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onSpeakHeading?.(cleanHeadingText, headingLine)}
-              title="Speak & Explain this exact topic"
-              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 font-sans text-[11px] font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
-            >
-              <Volume2 className="h-3 w-3" />
-              Speak Topic
-            </button>
-          )
-        ) : null;
+      const renderTopicActions = () => {
+        if (!canShowSpeak && !canShowVisualize) return null;
+        return (
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 font-sans">
+            {canShowVisualize && (
+              <button
+                type="button"
+                data-testid={`topic-visualize-btn-${headingLine}`}
+                onClick={() => onToggleVisualizeHeading?.(cleanHeadingText, headingLine)}
+                title={isVisualOpen ? 'Hide inline topic visual' : 'Visualize this exact topic inline'}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                  isVisualOpen
+                    ? 'border-white bg-white font-semibold text-black'
+                    : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800'
+                }`}
+              >
+                {isVisualOpen ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                {isVisualOpen ? 'Hide Visual' : 'Visualize'}
+              </button>
+            )}
+            {canShowSpeak &&
+              (isPlayingThis ? (
+                <button
+                  type="button"
+                  onClick={() => onStopAudio?.()}
+                  title="Stop speaking this topic"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-500/50 bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/30"
+                >
+                  <Square className="h-2.5 w-2.5 fill-rose-200" />
+                  Stop Topic
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSpeakHeading?.(cleanHeadingText, headingLine)}
+                  title="Speak & Explain this exact topic"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
+                >
+                  <Volume2 className="h-3 w-3" />
+                  Speak Topic
+                </button>
+              ))}
+          </div>
+        );
+      };
 
       i++;
       if (level === 1) {
@@ -363,7 +399,7 @@ export function MarkdownContent({
             className={`${compact ? 'mt-3 mb-1.5 pb-1' : 'mt-6 mb-2 pb-2'} ${scale.h2} flex flex-wrap items-center gap-2 border-b border-zinc-800 font-bold text-white`}
           >
             <span>{renderInline(text, scale.code)}</span>
-            {renderSpeakPill()}
+            {renderTopicActions()}
           </h2>
         );
       } else if (level === 2) {
@@ -374,9 +410,16 @@ export function MarkdownContent({
             className={`${compact ? 'mt-2.5 mb-1' : 'mt-5 mb-2'} ${scale.h3} flex flex-wrap items-center gap-2 font-bold text-white`}
           >
             <span>{renderInline(text, scale.code)}</span>
-            {renderSpeakPill()}
+            {renderTopicActions()}
           </h3>
         );
+        if (isVisualOpen && renderInlineVisualizer) {
+          blocks.push(
+            <div key={`viz-${i}`} className="my-3">
+              {renderInlineVisualizer(cleanHeadingText, headingLine)}
+            </div>
+          );
+        }
         checkHeadingMatch(text);
       } else {
         flushPendingDiagram();
@@ -386,9 +429,16 @@ export function MarkdownContent({
             className={`${compact ? 'mt-2 mb-1' : 'mt-4 mb-1.5'} ${scale.h4} flex flex-wrap items-center gap-2 font-semibold text-emerald-400`}
           >
             <span>{renderInline(text, scale.code)}</span>
-            {renderSpeakPill()}
+            {renderTopicActions()}
           </h4>
         );
+        if (isVisualOpen && renderInlineVisualizer) {
+          blocks.push(
+            <div key={`viz-${i}`} className="my-3">
+              {renderInlineVisualizer(cleanHeadingText, headingLine)}
+            </div>
+          );
+        }
         checkHeadingMatch(text);
       }
       continue;

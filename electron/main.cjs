@@ -20,7 +20,7 @@ function createMainWindow() {
     minHeight: 720,
     backgroundColor: '#06090f',
     icon: path.join(__dirname, '../public/icon.png'),
-    title: 'StdHacker v2.1 — Study & Fluency Studio (@n1tesh_0x)',
+    title: 'StdHacker v3.0 — Cyber-Tutor Study Studio (@n1tesh_0x)',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -740,10 +740,7 @@ ipcMain.handle('stdhacker:translateToHindi', async (_event, payload) => {
 
 const ACCESS_PIN_DIGESTS = {
   '36f2ab9285466a98177e2b1493e484a7b8500f15e43ff61210317fb63bdb8a12': 'full',
-  '756da8e93e9e2c5e3e7aa06bf3e39385ac5865bc29e78c67482e7ea6e21b7a7d': 'no-english',
-  'a4eb08af6782b34d54c2044d2fefb4c0155bcfde573ee6fa3a7a27fc740dc11d': 'no-speech',
-  '5a840ebfffdbb299f4fff52f25544077f36ea563f590936a8b0dc5d5151b6ddf': 'no-ai-no-speech',
-  '219c01d1e6dc4a1945e53f8f77ff0e96ec376cc4c5a0e351f7cb0ce38cd8da13': 'net12-english',
+  '219c01d1e6dc4a1945e53f8f77ff0e96ec376cc4c5a0e351f7cb0ce38cd8da13': 'preview',
 };
 
 ipcMain.handle('stdhacker:verifyAppPin', (_event, rawPin) => {

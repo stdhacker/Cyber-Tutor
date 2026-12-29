@@ -7,7 +7,7 @@ import {
   MessageSquare,
   Mic,
   RotateCcw,
-  Sparkles,
+  SlidersHorizontal,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -1206,7 +1206,7 @@ export function EnglishSpokenCoachLab({ allowSpeech = true }: { allowSpeech?: bo
         <div className="space-y-5 text-xs">
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-4 space-y-3">
             <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
               Instant Broken-English Fixer (40-Rule Grammar &amp; Redundancy Check)
             </div>
             <div className="flex flex-wrap gap-2">

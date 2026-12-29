@@ -8,7 +8,7 @@
 
 
 
-[![Download StdHacker v2.1.0](https://img.shields.io/badge/Download_StdHacker_v2.1.0_(Windows_.exe)-16a34a?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stdhacker/Cyber-Tutor/releases/tag/v2.1.0)
+[![Download StdHacker v3.0.0](https://img.shields.io/badge/Download_StdHacker_v3.0.0_(Windows_.exe)-16a34a?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stdhacker/Cyber-Tutor/releases/tag/v3.0.0)
 
 </div>
 
@@ -18,8 +18,8 @@
 
 | Passcode | Tier | Books & Labs | AI Tutor | Voice / Speech |
 | :---: | :--- | :--- | :---: | :---: |
-| **`6147`** | **Net Vol 1–2 + English** | Networking Vol 1 & 2 + English Course | On | On |
-| *Msg for code* | **Full Access** | All 7 Books (321 ch) + 26 Labs | On | On |
+| **`6147`** | **Preview Access** | All 7 Books Vol 1 (First 3 Ch each + 1 Lab per Book) | On | On |
+| *Msg for code* | **Full Master Access** | All 7 Books (321 ch) + All Volumes & 26 Labs | On | On |
 
 > Need full or custom access? Message on Telegram [@stdhackerbot](https://t.me/stdhackerbot) or Instagram [@n1tesh_0x](https://instagram.com/n1tesh_0x).
 
@@ -27,7 +27,7 @@
 
 ## Download & Run
 
-1. Go to [**Releases**](../../releases) on the right sidebar and download **`StdHacker-v2.1.0-Portable.exe`**.
+1. Go to [**Releases**](../../releases) on the right sidebar and download **`StdHacker-v3.0.0-Portable.exe`**.
 2. Double-click the `.exe` *(no installation required — runs directly on Windows 10/11 x64)*.
 3. Enter passcode **`6147`** to start learning immediately.
 
@@ -62,6 +62,8 @@
 
 ## Key Highlights
 
+- **Inline Per-Topic Visual Explorer (Networking Vol 1–4):** Toggle **`Visualize`** right beside any Networking chapter heading while reading—complete with animated packet/protocol flows, live header & stack inspectors, fault/compare modes (`SIMULATE:`), and mixed end-of-chapter capstone walkthroughs.
+- **Exam & Interview Question Banks (3,200+ MCQs):** Zero generic templates—every chapter features scenario, CLI/syntax, output-prediction, and security-triage questions with category filters and **Retry Missed Only**.
 - **Bilingual Neural Audio Teacher:** Listen to full chapters or click **Speak Topic** on any heading with Hindi translation (`Explain in Hindi`) and English neural voices.
 - **26 Interactive Workbenches:** Hands-on simulators for Packet Flow, Subnetting, VLANs, DNS/TLS, Zeek & Suricata, Splunk SPL, Linux/Windows Forensics, Python, C Memory, Excel, and Spoken English.
 - **Book-by-Book Mock Tests & Revision:** Timed chapter quizzes, interview Q&As, **Samjho** Hinglish intuition boxes, bookmarks, notes, and `Ctrl+K` quick search.
@@ -83,6 +85,6 @@
 
 <div align="center">
 
-**Designed & Developed by [Nitesh](https://github.com/stdnitesh/stdnitesh)** (`@n1tesh_0x`)
+**Designed & Developed by [Nitesh](https://github.com/stdhacker)** (`@n1tesh_0x`)
 
 </div>

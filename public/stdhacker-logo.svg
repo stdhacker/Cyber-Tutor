@@ -1,34 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-  <defs>
-    <linearGradient id="std-bg" x1="16" y1="12" x2="240" y2="244" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#141418" />
-      <stop offset="100%" stop-color="#070709" />
-    </linearGradient>
-  </defs>
-  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#std-bg)" />
-  <rect x="11" y="11" width="234" height="234" rx="51" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3.5" />
-  <line x1="44" y1="62" x2="212" y2="62" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M44 12H212L244 44V212L212 244H44L12 212V44L44 12Z" fill="#0d1117" stroke="#2c333d" stroke-width="6" />
+  <path d="M48 34H92" stroke="#3b82f6" stroke-width="8" stroke-linecap="square" />
   <path
-    d="M79 88H60C54 88 51 91 51 97V113C51 119 54 122 60 122H72C78 122 81 125 81 131V149C81 155 78 158 72 158H51"
-    stroke="#ffffff"
-    stroke-width="14"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M84 92H56C50 92 46 96 46 102V118C46 124 50 128 56 128H74C80 128 84 132 84 138V154C84 160 80 164 74 164H46"
+    stroke="#f0f6fc"
+    stroke-width="15"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
   />
+  <path d="M104 92H152M128 92V164" stroke="#f0f6fc" stroke-width="15" stroke-linecap="square" />
   <path
-    d="M109 88H143M126 88V158"
-    stroke="#ffffff"
-    stroke-width="14"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M172 92V164H190C202 164 210 156 210 144V112C210 100 202 92 190 92H172Z"
+    stroke="#f0f6fc"
+    stroke-width="15"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
   />
-  <path
-    d="M171 88V158H187C199 158 205 151 205 138V108C205 95 199 88 187 88H171Z"
-    stroke="#ffffff"
-    stroke-width="14"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <line x1="44" y1="186" x2="170" y2="186" stroke="#71717a" stroke-width="7" stroke-linecap="round" />
-  <line x1="184" y1="186" x2="212" y2="186" stroke="#ffffff" stroke-width="7" stroke-linecap="round" />
+  <path d="M46 196H164" stroke="#6e7681" stroke-width="6" stroke-linecap="square" />
+  <rect x="180" y="189" width="30" height="14" rx="2" fill="#3b82f6" />
 </svg>

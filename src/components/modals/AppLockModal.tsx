@@ -64,19 +64,19 @@ export function AppLockModal({ isOpen, onUnlock }: AppLockModalProps) {
   };
 
   return (
-    <div className="auth-constant-surface fixed inset-0 z-[90] flex items-center justify-center bg-[#06080d]/95 p-4 backdrop-blur-md">
-      <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#0d111a] p-6 shadow-2xl">
+    <div className="auth-constant-surface fixed inset-0 z-[90] flex items-center justify-center bg-[#09090b] p-4">
+      <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-[#111114] p-6 shadow-2xl">
         <div className="flex flex-col items-center text-center">
-          <StdHackerLogo className="h-12 w-12" />
-          <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
-            <Lock className="h-3 w-3 text-cyan-400" />
-            Protected Workspace
+          <StdHackerLogo className="h-11 w-11" />
+          <div className="mt-3 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <Lock className="h-3 w-3 text-zinc-400" />
+            Workspace Gate
           </div>
-          <h1 className="mt-2.5 text-lg font-semibold tracking-tight text-white">
+          <h1 className="mt-1.5 text-lg font-bold tracking-tight text-white">
             StdHacker Studio
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Enter access passcode to open your study workspace.
+          <p className="mt-1 text-xs text-zinc-400">
+            Enter access passcode to unlock your study library.
           </p>
         </div>
 
@@ -91,8 +91,8 @@ export function AppLockModal({ isOpen, onUnlock }: AppLockModalProps) {
                 setPin(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Enter passcode"
-              className="w-full rounded-lg border border-white/15 bg-[#070a10] px-3.5 py-2.5 pr-10 text-center font-mono text-base tracking-[0.28em] text-white placeholder:tracking-normal placeholder:text-xs placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none"
+              placeholder="Passcode"
+              className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 pr-10 text-center font-mono text-base tracking-[0.28em] text-white placeholder:tracking-normal placeholder:text-xs placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
             />
             <button
               type="button"
@@ -113,15 +113,15 @@ export function AppLockModal({ isOpen, onUnlock }: AppLockModalProps) {
           <button
             type="submit"
             disabled={!pin.trim() || checking}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-45"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 disabled:opacity-45"
           >
             {checking ? 'Verifying...' : 'Unlock Studio'}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </form>
 
-        <div className="mt-5 border-t border-white/10 pt-3 text-center text-[11px] text-slate-500">
-          Designed &amp; Developed by <span className="text-slate-300 font-medium">Nitesh</span>
+        <div className="mt-5 border-t border-zinc-800 pt-3 text-center text-[11px] text-zinc-500">
+          Designed &amp; Developed by <span className="font-medium text-zinc-300">Nitesh</span>
         </div>
       </div>
     </div>

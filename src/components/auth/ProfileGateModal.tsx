@@ -59,23 +59,23 @@ export function ProfileGateModal({
   };
 
   return (
-    <div className="auth-constant-surface fixed inset-0 z-[70] flex items-center justify-center bg-[#04070e]/90 p-4 backdrop-blur-md">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-slate-800 bg-[#080d17] shadow-2xl">
+    <div className="auth-constant-surface fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4">
+      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-zinc-800 bg-[#0b0b0e] shadow-2xl">
         {/* Top Banner */}
-        <div className="relative border-b border-slate-800 bg-gradient-to-br from-[#0c162b] via-[#091120] to-[#081519] px-6 py-5">
+        <div className="relative border-b border-zinc-800 bg-[#111114] px-6 py-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <StdHackerLogo className="h-11 w-11 shrink-0" />
+              <StdHackerLogo className="h-10 w-10 shrink-0" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg font-extrabold tracking-tight text-white">
+                  <span className="text-lg font-bold tracking-tight text-white">
                     StdHacker
                   </span>
-                  <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">
-                    v2.1
+                  <span className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-300">
+                    v3.0
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   Offline Study Studio
                 </p>
               </div>
@@ -86,7 +86,7 @@ export function ProfileGateModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Profile Switcher"
-                className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white"
+                className="rounded-lg border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -99,9 +99,9 @@ export function ProfileGateModal({
           {/* Name-only Login / Create Form */}
           <form onSubmit={handleSubmit} className="space-y-3">
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <UserPlus className="h-3.5 w-3.5 text-cyan-400" />
-                Apna Naam Daalein
+              <span className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                <UserPlus className="h-3.5 w-3.5 text-zinc-400" />
+                Enter Your Name
               </span>
               <div className="flex gap-2">
                 <input
@@ -110,13 +110,13 @@ export function ProfileGateModal({
                   maxLength={48}
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Enter your name (e.g. Nitesh)"
-                  className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+                  placeholder="Student name (e.g. Nitesh)"
+                  className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-zinc-500"
                 />
                 <button
                   type="submit"
                   disabled={!trimmed}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold text-black transition hover:bg-zinc-200 disabled:opacity-40"
                 >
                   {matchingExisting ? 'Open Account' : 'Continue'}
                   <ArrowRight className="h-4 w-4" />
@@ -125,8 +125,8 @@ export function ProfileGateModal({
             </label>
 
             {matchingExisting && (
-              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200">
-                Existing profile <strong>{matchingExisting.name}</strong> mila — enter karte hi aapka purana saved data khul jayega!
+              <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200">
+                Existing profile <strong>{matchingExisting.name}</strong> found — signing in restores your saved progress and notes.
               </div>
             )}
 
@@ -161,10 +161,10 @@ export function ProfileGateModal({
                   return (
                     <div
                       key={p.id}
-                      className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition ${
+                      className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition ${
                         isCurrent
-                          ? 'border-cyan-500/55 bg-cyan-500/10'
-                          : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+                          ? 'border-zinc-500 bg-zinc-900'
+                          : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
                       }`}
                     >
                       <button
@@ -172,19 +172,19 @@ export function ProfileGateModal({
                         onClick={() => onSelectProfile(p.id)}
                         className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       >
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/35 bg-slate-950 text-sm font-bold text-cyan-300">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-950 text-sm font-bold text-zinc-200">
                           {p.name.charAt(0).toUpperCase() || <User className="h-4 w-4" />}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="truncate text-sm font-bold text-white">{p.name}</span>
                             {isCurrent && (
-                              <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                              <span className="rounded border border-zinc-700 bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200">
                                 Active
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-slate-400">
+                          <div className="mt-0.5 text-[11px] text-zinc-400">
                             {done}/{totalChapters} ch ({pct}%) • {quizCnt} quizzes • {notesCnt} notes
                           </div>
                         </div>
@@ -195,7 +195,7 @@ export function ProfileGateModal({
                           type="button"
                           onClick={() => onExportProfile(p)}
                           title="Export Profile Backup (.json)"
-                          className="rounded-lg border border-slate-800 bg-slate-950 p-1.5 text-slate-400 hover:border-cyan-500/40 hover:text-cyan-300"
+                          className="rounded-lg border border-zinc-800 bg-zinc-950 p-1.5 text-zinc-400 hover:border-zinc-600 hover:text-white"
                         >
                           <Download className="h-3.5 w-3.5" />
                         </button>

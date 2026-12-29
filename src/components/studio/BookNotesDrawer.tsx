@@ -27,35 +27,35 @@ export function BookNotesDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-800 bg-[#080d17]/95 shadow-2xl backdrop-blur-md">
-      <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-zinc-800 bg-[#0b0b0e] shadow-2xl">
+      <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <BookMarked className="h-4 w-4 text-cyan-400" />
+          <BookMarked className="h-4 w-4 text-zinc-300" />
           <div>
             <h3 className="text-sm font-semibold text-white">Study Notes &amp; Bookmarks</h3>
-            <p className="text-[11px] text-slate-400 line-clamp-1">{contextTitle}</p>
+            <p className="text-[11px] text-zinc-400 line-clamp-1">{contextTitle}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-400">
-          Saved automatically offline for <span className="font-mono text-cyan-300">{contextId}</span>.
-          Use this to jot down book page refs, Wireshark filters, or CLI tricks.
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-[11px] text-zinc-400">
+          Saved automatically offline for <span className="font-mono text-zinc-200">{contextId}</span>.
+          Keep chapter references, packet filters, or CLI notes here.
         </div>
 
         <textarea
           value={noteValue}
           onChange={(e) => onChangeNote(contextId, e.target.value)}
-          placeholder="Write your practical notes, commands to remember, or page numbers from Nitesh's books..."
-          className="flex-1 resize-none rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 font-mono text-xs leading-relaxed text-slate-200 outline-none focus:border-cyan-500/60"
+          placeholder="Write your notes, commands, or quick reminders..."
+          className="flex-1 resize-none rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 font-mono text-xs leading-relaxed text-zinc-200 outline-none focus:border-zinc-500"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">

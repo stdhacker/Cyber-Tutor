@@ -11,16 +11,19 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BookChapter, WorkbenchId, WorkbenchMeta } from '../../types/studio';
+import { WORKBENCHES } from '../../data/catalog';
+import type { AccessPolicy, BookChapter, WorkbenchId } from '../../types/studio';
+import { isChapterUnlocked, isTrackAllowed, isWorkbenchAllowed } from '../../utils/accessPolicy';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
   onClose: () => void;
   chapters: BookChapter[];
-  workbenches: WorkbenchMeta[];
+  accessPolicy: AccessPolicy;
   allowAi?: boolean;
   onSelectChapter: (chapterId: string) => void;
   onSelectWorkbench: (workbenchId: WorkbenchId) => void;
+  onRequestUnlock?: (title: string, reason?: string) => void;
   onOpenAiTutor: () => void;
   onOpenMockInterview: () => void;
   onOpenAboutDeveloper: () => void;
@@ -32,10 +35,11 @@ export function CommandPaletteModal({
   isOpen,
   onClose,
   chapters,
-  workbenches,
+  accessPolicy,
   allowAi = true,
   onSelectChapter,
   onSelectWorkbench,
+  onRequestUnlock,
   onOpenAiTutor,
   onOpenMockInterview,
   onOpenAboutDeveloper,
@@ -68,22 +72,33 @@ export function CommandPaletteModal({
     const q = query.trim().toLowerCase();
     const matchedQuick = q ? quick.filter((a) => a.label.toLowerCase().includes(q)) : quick.slice(0, 4);
 
-    const matchedLabs = workbenches.filter(
+    const matchedLabs = WORKBENCHES.filter(
       (w) =>
-        !q ||
-        w.title.toLowerCase().includes(q) ||
-        w.shortTitle.toLowerCase().includes(q) ||
-        w.trackId.toLowerCase().includes(q)
+        isTrackAllowed(w.trackId, accessPolicy) &&
+        (!q ||
+          w.title.toLowerCase().includes(q) ||
+          w.shortTitle.toLowerCase().includes(q) ||
+          w.trackId.toLowerCase().includes(q))
     )
       .slice(0, q ? 8 : 3)
-      .map((w) => ({
-        id: `wb-${w.id}`,
-        kind: 'workbench' as const,
-        label: w.title,
-        badge: w.shortTitle,
-        icon: FlaskConical,
-        run: () => onSelectWorkbench(w.id),
-      }));
+      .map((w) => {
+        const wbOpen = isWorkbenchAllowed(w, accessPolicy);
+        return {
+          id: `wb-${w.id}`,
+          kind: 'workbench' as const,
+          label: w.title,
+          badge: wbOpen ? w.shortTitle : 'LOCKED',
+          icon: wbOpen ? FlaskConical : Lock,
+          locked: !wbOpen,
+          run: () => {
+            if (!wbOpen) {
+              onRequestUnlock?.(w.title, 'Preview Mode (6147) includes 1 Lab per book in Volume 1.');
+              return;
+            }
+            onSelectWorkbench(w.id);
+          },
+        };
+      });
 
     const matchedChapters = (q
       ? chapters.filter(
@@ -96,23 +111,37 @@ export function CommandPaletteModal({
       : chapters
     )
       .slice(0, q ? 18 : 6)
-      .map((c) => ({
-        id: c.id,
-        kind: 'chapter' as const,
-        label: `${c.code} — ${c.title}`,
-        badge: c.volumeLabel,
-        icon: BookOpen,
-        run: () => onSelectChapter(c.id),
-      }));
+      .map((c) => {
+        const chOpen = isChapterUnlocked(c, accessPolicy, chapters);
+        return {
+          id: c.id,
+          kind: 'chapter' as const,
+          label: `${c.code} — ${c.title}`,
+          badge: chOpen ? c.volumeLabel : 'LOCKED',
+          icon: chOpen ? BookOpen : Lock,
+          locked: !chOpen,
+          run: () => {
+            if (!chOpen) {
+              onRequestUnlock?.(
+                `${c.code} — ${c.title}`,
+                'Preview Mode (6147) includes the first 3 chapters of Volume 1 per book.'
+              );
+              return;
+            }
+            onSelectChapter(c.id);
+          },
+        };
+      });
 
     return [...matchedQuick, ...matchedLabs, ...matchedChapters];
   }, [
     query,
     chapters,
-    workbenches,
+    accessPolicy,
     allowAi,
     onSelectChapter,
     onSelectWorkbench,
+    onRequestUnlock,
     onOpenAiTutor,
     onOpenMockInterview,
     onOpenAboutDeveloper,
@@ -131,7 +160,7 @@ export function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/70 p-4 pt-16 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/75 p-4 pt-16"
       onClick={onClose}
     >
       <div
@@ -224,7 +253,7 @@ export function CommandPaletteModal({
 
         <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950 px-4 py-2 text-[10px] font-mono text-zinc-500">
           <span>↑↓ Navigate • Enter Open • Esc Close</span>
-          <span>{chapters.length} Chapters • {workbenches.length} Labs</span>
+          <span>{chapters.length} Chapters • {WORKBENCHES.length} Labs</span>
         </div>
       </div>
     </div>

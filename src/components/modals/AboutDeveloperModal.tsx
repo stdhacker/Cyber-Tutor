@@ -37,8 +37,8 @@ const SOCIAL_LINKS = [
   {
     id: 'github',
     label: 'GitHub',
-    handle: 'stdnitesh',
-    url: 'https://github.com/stdnitesh',
+    handle: 'stdhacker',
+    url: 'https://github.com/stdhacker',
     icon: Github,
   },
   {
@@ -75,7 +75,7 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       onClick={onClose}
     >
       <div
@@ -144,10 +144,22 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
               {SOCIAL_LINKS.map((s) => {
                 const Icon = s.icon;
                 return (
-                  <button
+                  <a
                     key={s.id}
-                    type="button"
-                    onClick={() => openSafeExternal(s.url)}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => {
+                      const api = (
+                        window as unknown as {
+                          stdhackerAPI?: { openExternal?: (u: string) => Promise<unknown> };
+                        }
+                      ).stdhackerAPI;
+                      if (api?.openExternal) {
+                        e.preventDefault();
+                        void openSafeExternal(s.url);
+                      }
+                    }}
                     className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-left text-xs transition hover:border-zinc-600 hover:bg-zinc-900"
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -158,16 +170,26 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
                       </span>
                     </span>
                     <ExternalLink className="h-3 w-3 shrink-0 text-slate-500" />
-                  </button>
+                  </a>
                 );
               })}
             </div>
 
             {/* Email Row with Open + Copy */}
             <div className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs">
-              <button
-                type="button"
-                onClick={() => openSafeExternal('mailto:ethicalhackerzyx@gmail.com')}
+              <a
+                href="mailto:ethicalhackerzyx@gmail.com"
+                onClick={(e) => {
+                  const api = (
+                    window as unknown as {
+                      stdhackerAPI?: { openExternal?: (u: string) => Promise<unknown> };
+                    }
+                  ).stdhackerAPI;
+                  if (api?.openExternal) {
+                    e.preventDefault();
+                    void openSafeExternal('mailto:ethicalhackerzyx@gmail.com');
+                  }
+                }}
                 className="flex items-center gap-2 min-w-0 text-left hover:text-white"
               >
                 <Mail className="h-3.5 w-3.5 shrink-0 text-slate-300" />
@@ -177,7 +199,7 @@ export function AboutDeveloperModal({ isOpen, onClose }: AboutDeveloperModalProp
                     ethicalhackerzyx@gmail.com
                   </span>
                 </span>
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => {

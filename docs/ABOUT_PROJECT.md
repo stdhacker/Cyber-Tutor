@@ -8,7 +8,7 @@ This document records the complete structure, build setup, and continuation guid
 - **Owner / Developer:** Nitesh
 - **Title:** Aspiring Cybersecurity Enthusiast
 - **Instagram:** `@n1tesh_0x` (`https://instagram.com/n1tesh_0x`)
-- **GitHub:** `stdnitesh` (`https://github.com/stdnitesh`)
+- **GitHub:** `stdhacker` (`https://github.com/stdhacker`)
 - **LinkedIn:** `stdnitesh` (`https://linkedin.com/in/stdnitesh`)
 - **Telegram:** `@stdhackerbot` (`https://t.me/stdhackerbot`)
 - **Email:** `ethicalhackerzyx@gmail.com`

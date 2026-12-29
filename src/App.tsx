@@ -1,3 +1,4 @@
+import { ChevronsLeft } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileGateModal } from './components/auth/ProfileGateModal';
 import { Sidebar, type ActiveView } from './components/layout/Sidebar';
@@ -6,6 +7,7 @@ import { RoadmapTrack } from './components/RoadmapTrack';
 import { AboutDeveloperModal } from './components/modals/AboutDeveloperModal';
 import { AppLockModal } from './components/modals/AppLockModal';
 import { CommandPaletteModal } from './components/modals/CommandPaletteModal';
+import { UnlockPreviewModal } from './components/modals/UnlockPreviewModal';
 import { AiTutorDrawer } from './components/studio/AiTutorDrawer';
 import { BookNotesDrawer } from './components/studio/BookNotesDrawer';
 import { LessonChapterView } from './components/studio/LessonChapterView';
@@ -13,8 +15,9 @@ import { MockInterviewModal } from './components/studio/MockInterviewModal';
 import { NiteshWatermark } from './components/studio/NiteshWatermark';
 import { OverviewDashboard } from './components/studio/OverviewDashboard';
 import { WorkbenchRenderer } from './components/studio/WorkbenchRenderer';
+import { recordPredictOutcome } from './features/learning/recall/recallScheduler';
 import { ALL_BOOK_CHAPTERS, getVolumesForTrack } from './data/bookRegistry';
-import { WORKBENCHES } from './data/catalog';
+import { TRACKS, WORKBENCHES } from './data/catalog';
 import type {
   AccessPolicy,
   PinnedQuestion,
@@ -28,7 +31,7 @@ import type {
 } from './types/studio';
 import {
   ACCESS_POLICIES,
-  isChapterAllowed,
+  isChapterUnlocked,
   isTrackAllowed,
   isVolumeAllowed,
   isWorkbenchAllowed,
@@ -108,11 +111,13 @@ export default function App() {
   );
   const [activeView, setActiveView] = useState<ActiveView>({ kind: 'overview' });
   const [focusView, setFocusView] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [mockOpen, setMockOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [unlockPrompt, setUnlockPrompt] = useState<{ title: string; reason?: string } | null>(null);
   const [aiTutorOpen, setAiTutorOpen] = useState(false);
   const [aiCoachMode, setAiCoachMode] = useState<'cyber' | 'english'>('cyber');
   const [pinnedQuestion, setPinnedQuestion] = useState<PinnedQuestion | null>(null);
@@ -128,6 +133,55 @@ export default function App() {
   });
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const sidebarPointerInsideRef = useRef(false);
+  const autoSlideTimerRef = useRef<number | null>(null);
+
+  const clearAutoSlideTimer = () => {
+    if (autoSlideTimerRef.current !== null) {
+      window.clearTimeout(autoSlideTimerRef.current);
+      autoSlideTimerRef.current = null;
+    }
+  };
+
+  const scheduleAutoSlide = (delayMs = 5000) => {
+    clearAutoSlideTimer();
+    if (
+      appLocked ||
+      focusView ||
+      activeView.kind !== 'chapter' ||
+      !desktopSidebarOpen ||
+      sidebarPointerInsideRef.current
+    ) {
+      return;
+    }
+    autoSlideTimerRef.current = window.setTimeout(() => {
+      if (!sidebarPointerInsideRef.current && activeView.kind === 'chapter') {
+        setDesktopSidebarOpen(false);
+      }
+      autoSlideTimerRef.current = null;
+    }, delayMs);
+  };
+
+  // Auto-open on Studio Home / Roadmap, and auto-slide after 5s untouched inside a chapter
+  useEffect(() => {
+    if (activeView.kind === 'overview' || activeView.kind === 'roadmap') {
+      clearAutoSlideTimer();
+      setDesktopSidebarOpen(true);
+      return;
+    }
+    if (activeView.kind === 'chapter' && desktopSidebarOpen && !focusView && !appLocked) {
+      scheduleAutoSlide(5000);
+    } else {
+      clearAutoSlideTimer();
+    }
+    return () => clearAutoSlideTimer();
+  }, [
+    activeView.kind,
+    activeView.kind === 'chapter' ? activeView.chapterId : '',
+    desktopSidebarOpen,
+    focusView,
+    appLocked,
+  ]);
 
   const activeUser = useMemo(
     () => vault.profiles.find((p) => p.id === vault.activeUserId) ?? null,
@@ -257,8 +311,7 @@ export default function App() {
 
       if (e.key === '/') {
         e.preventDefault();
-        setFocusView(false);
-        setTimeout(() => searchInputRef.current?.focus(), 30);
+        setPaletteOpen((v) => !v);
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         setFocusView((v) => !v);
@@ -276,8 +329,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const allowedChapters = useMemo(
-    () => ALL_BOOK_CHAPTERS.filter((ch) => isChapterAllowed(ch, activePolicy)),
+  const unlockedChapters = useMemo(
+    () => ALL_BOOK_CHAPTERS.filter((ch) => isChapterUnlocked(ch, activePolicy, ALL_BOOK_CHAPTERS)),
     [activePolicy]
   );
 
@@ -287,6 +340,7 @@ export default function App() {
   );
 
   const handleUnlockWithPolicy = (policy: AccessPolicy) => {
+    setUnlockPrompt(null);
     setAccessPolicy(policy);
     setSpeechAccessEnabled(policy.allowSpeech);
     if (!policy.allowAi) {
@@ -313,7 +367,7 @@ export default function App() {
 
     if (activeView.kind === 'chapter') {
       const ch = ALL_BOOK_CHAPTERS.find((c) => c.id === activeView.chapterId);
-      if (!ch || !isChapterAllowed(ch, policy)) {
+      if (!ch || !isChapterUnlocked(ch, policy, ALL_BOOK_CHAPTERS)) {
         setActiveView({ kind: 'overview' });
       }
     } else if (activeView.kind === 'workbench') {
@@ -330,18 +384,25 @@ export default function App() {
     setSpeechAccessEnabled(false);
     setAiTutorOpen(false);
     setPaletteOpen(false);
+    setUnlockPrompt(null);
     setAccessPolicy(null);
   };
 
   const currentChapter = useMemo(() => {
     if (activeView.kind !== 'chapter') return null;
-    return allowedChapters.find((c) => c.id === activeView.chapterId) ?? null;
-  }, [activeView, allowedChapters]);
+    return unlockedChapters.find((c) => c.id === activeView.chapterId) ?? null;
+  }, [activeView, unlockedChapters]);
 
   const currentWorkbench = useMemo(() => {
     if (activeView.kind !== 'workbench') return null;
     return allowedWorkbenches.find((w) => w.id === activeView.workbenchId) ?? null;
   }, [activeView, allowedWorkbenches]);
+
+  const recommendedWbUnlocked = useMemo(() => {
+    if (!currentChapter?.recommendedWorkbench) return false;
+    const wb = WORKBENCHES.find((w) => w.id === currentChapter.recommendedWorkbench);
+    return wb ? isWorkbenchAllowed(wb, activePolicy) : false;
+  }, [currentChapter, activePolicy]);
 
   const contextId =
     activeView.kind === 'chapter'
@@ -361,19 +422,60 @@ export default function App() {
       ? currentWorkbench.title
       : 'StdHacker Studio';
 
+  const topBarContext =
+    activeView.kind === 'overview'
+      ? 'Overview'
+      : activeView.kind === 'roadmap'
+      ? 'Roadmap'
+      : activeView.kind === 'chapter' && currentChapter
+      ? currentChapter.code
+      : activeView.kind === 'workbench' && currentWorkbench
+      ? currentWorkbench.title.split('—')[0].split(':')[0].trim().slice(0, 22)
+      : 'Studio';
+
+  const topBarBreadcrumb = useMemo(() => {
+    if (activeView.kind === 'chapter' && currentChapter) {
+      const tr = TRACKS.find((t) => t.id === currentChapter.trackId);
+      const volShort = currentChapter.volumeLabel
+        .split(':')[0]
+        .trim()
+        .replace(/Volume\s+/i, 'Vol ');
+      return `${tr?.shortName ?? currentChapter.trackId} · ${volShort} · ${currentChapter.code}`;
+    }
+    if (activeView.kind === 'workbench' && currentWorkbench) {
+      return `Lab · ${currentWorkbench.shortTitle}`;
+    }
+    return undefined;
+  }, [activeView.kind, currentChapter, currentWorkbench]);
+
   const subtitle =
     activeView.kind === 'chapter' && currentChapter
       ? `${currentChapter.volumeLabel}${currentChapter.bookPages ? ` (${currentChapter.bookPages})` : ''}`
       : activeView.kind === 'workbench' && currentWorkbench
       ? currentWorkbench.tagline
-      : `StdHacker v2.1 • ${activeUser?.name || 'Guest'} • @n1tesh_0x`;
+      : `StdHacker v3.0 • ${activeUser?.name || 'Guest'} • @n1tesh_0x`;
 
   const openTrackVolume = (trackId: TrackId, volumeId?: string) => {
-    if (!isTrackAllowed(trackId, activePolicy)) return;
+    if (!isTrackAllowed(trackId, activePolicy)) {
+      setUnlockPrompt({
+        title: `${trackId.toUpperCase()} Track`,
+        reason: 'Upcoming/locked tracks require Full Master Access.',
+      });
+      return;
+    }
     setSelectedTrack(trackId);
     if (trackId === 'roadmap') {
       setSelectedVolumeId('');
       setActiveView({ kind: 'roadmap' });
+      return;
+    }
+    if (volumeId && !isVolumeAllowed(trackId, volumeId, activePolicy)) {
+      const volMeta = getVolumesForTrack(trackId).find((v) => v.volumeId === volumeId);
+      setUnlockPrompt({
+        title: volMeta?.volumeLabel ?? `${trackId.toUpperCase()} Volume`,
+        reason:
+          'Demo code (6147) includes Volume 1 (Chapters 1–3) + 1 Lab per book. Unlock full volumes on GitHub!',
+      });
       return;
     }
     const volumes = getVolumesForTrack(trackId).filter((v) =>
@@ -385,17 +487,25 @@ export default function App() {
         : volumes[0]?.volumeId ?? '';
     setSelectedVolumeId(targetVolId);
     const firstCh =
-      allowedChapters.find(
+      unlockedChapters.find(
         (c) => c.trackId === trackId && (!targetVolId || c.volumeId === targetVolId)
-      ) ?? allowedChapters.find((c) => c.trackId === trackId);
+      ) ?? unlockedChapters.find((c) => c.trackId === trackId);
     if (firstCh) {
       setActiveView({ kind: 'chapter', chapterId: firstCh.id });
     }
   };
 
   const openWorkbench = (workbenchId: WorkbenchId) => {
-    const wb = allowedWorkbenches.find((w) => w.id === workbenchId);
+    const wb = WORKBENCHES.find((w) => w.id === workbenchId);
     if (!wb) return;
+    if (!isWorkbenchAllowed(wb, activePolicy)) {
+      setUnlockPrompt({
+        title: `${wb.title} (Locked Lab)`,
+        reason:
+          'Demo code (6147) unlocks Lab #1 for each book across all 7 subjects. Unlock all 26 interactive labs on GitHub!',
+      });
+      return;
+    }
     setSelectedTrack(wb.trackId);
     const keepActive =
       wb.trackId === selectedTrack &&
@@ -411,11 +521,11 @@ export default function App() {
   };
 
   const handleContinueLearning = () => {
-    if (allowedChapters.length === 0) return;
-    const nextIncomplete = allowedChapters.find(
+    if (unlockedChapters.length === 0) return;
+    const nextIncomplete = unlockedChapters.find(
       (c) => !state.completedChapters.includes(c.id)
     );
-    const target = nextIncomplete ?? allowedChapters[0];
+    const target = nextIncomplete ?? unlockedChapters[0];
     setSelectedTrack(target.trackId);
     setSelectedVolumeId(target.volumeId);
     setActiveView({ kind: 'chapter', chapterId: target.id });
@@ -423,18 +533,18 @@ export default function App() {
 
   const siblingNav = useMemo(() => {
     if (!currentChapter) return { hasPrev: false, hasNext: false };
-    const idx = allowedChapters.findIndex((c) => c.id === currentChapter.id);
+    const idx = unlockedChapters.findIndex((c) => c.id === currentChapter.id);
     return {
       hasPrev: idx > 0,
-      hasNext: idx >= 0 && idx < allowedChapters.length - 1,
+      hasNext: idx >= 0 && idx < unlockedChapters.length - 1,
     };
-  }, [currentChapter, allowedChapters]);
+  }, [currentChapter, unlockedChapters]);
 
   const handleNavigateSibling = (dir: 'prev' | 'next') => {
     if (!currentChapter) return;
-    const idx = allowedChapters.findIndex((c) => c.id === currentChapter.id);
+    const idx = unlockedChapters.findIndex((c) => c.id === currentChapter.id);
     const nextIdx = dir === 'prev' ? idx - 1 : idx + 1;
-    const nextCh = allowedChapters[nextIdx];
+    const nextCh = unlockedChapters[nextIdx];
     if (!nextCh) return;
     setSelectedTrack(nextCh.trackId);
     setSelectedVolumeId(nextCh.volumeId);
@@ -448,8 +558,8 @@ export default function App() {
   };
 
   const userStudyContext = useMemo(
-    () => buildUserStudyContext(activeUser, allowedChapters, currentChapter),
-    [activeUser, allowedChapters, currentChapter]
+    () => buildUserStudyContext(activeUser, unlockedChapters, currentChapter),
+    [activeUser, unlockedChapters, currentChapter]
   );
 
   const handleLoginOrCreateByName = (name: string, importLegacy: boolean) => {
@@ -577,12 +687,19 @@ export default function App() {
   };
 
   const openChapterById = (chapterId: string) => {
-    const ch = allowedChapters.find((c) => c.id === chapterId);
-    if (ch) {
-      setSelectedTrack(ch.trackId);
-      setSelectedVolumeId(ch.volumeId);
-      setActiveView({ kind: 'chapter', chapterId: ch.id });
+    const ch = ALL_BOOK_CHAPTERS.find((c) => c.id === chapterId);
+    if (!ch) return;
+    if (!isChapterUnlocked(ch, activePolicy, ALL_BOOK_CHAPTERS)) {
+      setUnlockPrompt({
+        title: `${ch.code} — ${ch.title}`,
+        reason:
+          'Demo code (6147) includes Volume 1 (Chapters 1–3) across all 7 books. Open GitHub to unlock all 321 chapters!',
+      });
+      return;
     }
+    setSelectedTrack(ch.trackId);
+    setSelectedVolumeId(ch.volumeId);
+    setActiveView({ kind: 'chapter', chapterId: ch.id });
   };
 
   const openAiWithQuestion = (item?: PinnedQuestion, autoPrompt?: string) => {
@@ -620,51 +737,92 @@ export default function App() {
       <div
         id="studio-shell"
         data-theme={activeTheme}
-        className="relative flex h-full w-full overflow-hidden bg-[#09090b] text-zinc-100"
+        className="relative flex h-full w-full overflow-hidden bg-[#0d1117] text-zinc-100"
       >
       <NiteshWatermark />
 
       {!focusView && (
         <>
-          <div className="hidden h-full lg:flex">
-            <Sidebar
-              selectedTrack={selectedTrack}
-              selectedVolumeId={selectedVolumeId}
-              onSelectTrack={(t) => {
-                openTrackVolume(t);
-                setMobileMenuOpen(false);
-              }}
-              onSelectVolume={(volId) => {
-                openTrackVolume(selectedTrack, volId);
-                setMobileMenuOpen(false);
-              }}
-              activeView={activeView}
-              onNavigate={(view) => {
-                if (view.kind === 'chapter') {
-                  const ch = allowedChapters.find((c) => c.id === view.chapterId);
-                  if (ch) {
-                    setSelectedTrack(ch.trackId);
-                    setSelectedVolumeId(ch.volumeId);
-                  } else {
-                    return;
-                  }
-                } else if (view.kind === 'workbench') {
-                  openWorkbench(view.workbenchId);
-                  setMobileMenuOpen(false);
-                  return;
-                }
-                setActiveView(view);
-                setMobileMenuOpen(false);
-              }}
-              chapters={allowedChapters}
-              completedChapters={state.completedChapters}
-              bookmarkedChapters={state.bookmarkedChapters}
-              searchInputRef={searchInputRef}
-              activeUserName={activeUser?.name}
-              accessPolicy={activePolicy}
-              onOpenAccountSwitcher={() => setProfileModalOpen(true)}
-              onOpenAboutDeveloper={() => setAboutOpen(true)}
-            />
+          {/* Animated Desktop Sidebar + Seam Slide Handle (auto-slides after 5s untouched or chapter scroll) */}
+          <div
+            className="relative z-30 hidden h-full lg:flex shrink-0"
+            onMouseEnter={() => {
+              sidebarPointerInsideRef.current = true;
+              clearAutoSlideTimer();
+            }}
+            onMouseMove={() => {
+              if (!sidebarPointerInsideRef.current) sidebarPointerInsideRef.current = true;
+              clearAutoSlideTimer();
+            }}
+            onWheel={() => clearAutoSlideTimer()}
+            onMouseLeave={() => {
+              sidebarPointerInsideRef.current = false;
+              scheduleAutoSlide(5000);
+            }}
+          >
+            <div
+              className={`h-full overflow-hidden transition-[width,opacity] duration-300 ease-in-out ${
+                desktopSidebarOpen ? 'w-80 opacity-100' : 'w-0 opacity-0 pointer-events-none'
+              }`}
+            >
+              <div className="h-full w-80">
+                <Sidebar
+                  selectedTrack={selectedTrack}
+                  selectedVolumeId={selectedVolumeId}
+                  onSelectTrack={(t) => {
+                    openTrackVolume(t);
+                    setMobileMenuOpen(false);
+                  }}
+                  onSelectVolume={(volId) => {
+                    openTrackVolume(selectedTrack, volId);
+                    setMobileMenuOpen(false);
+                  }}
+                  activeView={activeView}
+                  onNavigate={(view) => {
+                    if (view.kind === 'chapter') {
+                      openChapterById(view.chapterId);
+                      setMobileMenuOpen(false);
+                      return;
+                    } else if (view.kind === 'workbench') {
+                      openWorkbench(view.workbenchId);
+                      setMobileMenuOpen(false);
+                      return;
+                    }
+                    setActiveView(view);
+                    setMobileMenuOpen(false);
+                  }}
+                  chapters={ALL_BOOK_CHAPTERS}
+                  completedChapters={state.completedChapters}
+                  bookmarkedChapters={state.bookmarkedChapters}
+                  searchInputRef={searchInputRef}
+                  activeUserName={activeUser?.name}
+                  accessPolicy={activePolicy}
+                  onOpenAccountSwitcher={() => setProfileModalOpen(true)}
+                  onOpenAboutDeveloper={() => setAboutOpen(true)}
+                  onRequestUnlock={(title, reason) => {
+                    setMobileMenuOpen(false);
+                    setUnlockPrompt({ title, reason });
+                  }}
+                />
+              </div>
+            </div>
+
+            {activeView.kind !== 'overview' && desktopSidebarOpen && (
+              <button
+                type="button"
+                data-testid="sidebar-slide-toggle"
+                aria-label="Collapse Sidebar"
+                aria-expanded={desktopSidebarOpen}
+                title="Slide Sidebar Closed"
+                onClick={() => {
+                  clearAutoSlideTimer();
+                  setDesktopSidebarOpen(false);
+                }}
+                className="group absolute -right-4 top-[42%] z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#272d36] bg-[#161b22] text-zinc-400 shadow-lg transition-all duration-200 hover:scale-110 hover:border-[#3b82f6] hover:text-white active:scale-95"
+              >
+                <ChevronsLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              </button>
+            )}
           </div>
 
           {mobileMenuOpen && (
@@ -688,13 +846,9 @@ export default function App() {
                   activeView={activeView}
                   onNavigate={(view) => {
                     if (view.kind === 'chapter') {
-                      const ch = allowedChapters.find((c) => c.id === view.chapterId);
-                      if (ch) {
-                        setSelectedTrack(ch.trackId);
-                        setSelectedVolumeId(ch.volumeId);
-                      } else {
-                        return;
-                      }
+                      openChapterById(view.chapterId);
+                      setMobileMenuOpen(false);
+                      return;
                     } else if (view.kind === 'workbench') {
                       openWorkbench(view.workbenchId);
                       setMobileMenuOpen(false);
@@ -703,7 +857,7 @@ export default function App() {
                     setActiveView(view);
                     setMobileMenuOpen(false);
                   }}
-                  chapters={allowedChapters}
+                  chapters={ALL_BOOK_CHAPTERS}
                   completedChapters={state.completedChapters}
                   bookmarkedChapters={state.bookmarkedChapters}
                   searchInputRef={searchInputRef}
@@ -717,6 +871,10 @@ export default function App() {
                     setMobileMenuOpen(false);
                     setAboutOpen(true);
                   }}
+                  onRequestUnlock={(title, reason) => {
+                    setMobileMenuOpen(false);
+                    setUnlockPrompt({ title, reason });
+                  }}
                 />
               </div>
             </div>
@@ -726,11 +884,17 @@ export default function App() {
 
       <div className="relative z-20 flex min-w-0 flex-1 flex-col bg-studio-canvas">
         <TopBar
-          breadcrumb={breadcrumb}
+          shortContext={topBarContext}
+          breadcrumb={topBarBreadcrumb}
           subtitle={subtitle}
           focusView={focusView}
+          desktopSidebarOpen={desktopSidebarOpen}
           onToggleFocus={() => setFocusView((v) => !v)}
           onToggleMobileMenu={() => setMobileMenuOpen((m) => !m)}
+          onOpenDesktopSidebar={() => {
+            clearAutoSlideTimer();
+            setDesktopSidebarOpen(true);
+          }}
           onOpenCommandPalette={() => setPaletteOpen(true)}
           onOpenMockInterview={() => setMockOpen(true)}
           onOpenAiTutor={() => {
@@ -756,10 +920,23 @@ export default function App() {
           accessBadge={activePolicy.badge}
         />
 
-        <main className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+        <main
+          className="flex-1 overflow-y-auto px-5 py-6 sm:px-7"
+          onScroll={(e) => {
+            if (
+              activeView.kind === 'chapter' &&
+              desktopSidebarOpen &&
+              !sidebarPointerInsideRef.current &&
+              e.currentTarget.scrollTop > 80
+            ) {
+              clearAutoSlideTimer();
+              setDesktopSidebarOpen(false);
+            }
+          }}
+        >
           {activeView.kind === 'overview' && (
             <OverviewDashboard
-              chapters={allowedChapters}
+              chapters={ALL_BOOK_CHAPTERS}
               completedChapters={state.completedChapters}
               quizScores={state.quizScores}
               studyDates={state.studyDates ?? []}
@@ -770,11 +947,18 @@ export default function App() {
               onOpenChapter={openChapterById}
               onOpenWorkbench={openWorkbench}
               onOpenRoadmap={() => {
-                if (!isTrackAllowed('roadmap', activePolicy)) return;
+                if (!isTrackAllowed('roadmap', activePolicy)) {
+                  setUnlockPrompt({
+                    title: 'Upcoming Tracks (DFIR / Cloud IR)',
+                    reason: 'Upcoming tracks unlock with Full Master Access.',
+                  });
+                  return;
+                }
                 setSelectedTrack('roadmap');
                 setActiveView({ kind: 'roadmap' });
               }}
               onOpenAboutDeveloper={() => setAboutOpen(true)}
+              onRequestUnlock={(title, reason) => setUnlockPrompt({ title, reason })}
             />
           )}
 
@@ -825,6 +1009,23 @@ export default function App() {
               }
               allowAi={activePolicy.allowAi}
               allowSpeech={activePolicy.allowSpeech}
+              recommendedWorkbenchUnlocked={recommendedWbUnlocked}
+              onRequestUnlock={(title, reason) => setUnlockPrompt({ title, reason })}
+              onRecordPredict={(res) =>
+                setState((s) => ({
+                  ...s,
+                  recall: recordPredictOutcome(s.recall, {
+                    id: res.gateId,
+                    chapterId: res.chapterId,
+                    title: res.title,
+                    prompt: res.prompt,
+                    selectedAnswer: res.selectedAnswer,
+                    correctAnswer: res.correctAnswer,
+                    why: res.why,
+                    isCorrect: res.isCorrect,
+                  }),
+                }))
+              }
             />
           )}
 
@@ -855,7 +1056,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const ch = allowedChapters.find(
+                    const ch = unlockedChapters.find(
                       (c) => c.recommendedWorkbench === activeView.workbenchId
                     );
                     if (ch) {
@@ -876,6 +1077,30 @@ export default function App() {
             </div>
           )}
         </main>
+
+        {!focusView && (
+          <footer className="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-[#272d36] bg-[#090d13] px-4 font-mono text-[10px] text-zinc-500">
+            <div className="flex items-center gap-3 truncate">
+              <span className="text-zinc-300 font-semibold">{activePolicy.badge}</span>
+              <span>•</span>
+              <span>
+                {unlockedChapters.length}/{ALL_BOOK_CHAPTERS.length} ch
+              </span>
+              <span className="hidden sm:inline">•</span>
+              <span className="hidden sm:inline truncate">
+                {selectedTrack.toUpperCase()}
+                {selectedVolumeId ? ` / ${selectedVolumeId.toUpperCase()}` : ''}
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-3 shrink-0">
+              <span>Ctrl+K Search</span>
+              <span>•</span>
+              <span>F Focus</span>
+              <span>•</span>
+              <span>Space Audio</span>
+            </div>
+          </footer>
+        )}
       </div>
 
       <BookNotesDrawer
@@ -893,7 +1118,7 @@ export default function App() {
 
       <MockInterviewModal
         isOpen={mockOpen}
-        chapters={allowedChapters}
+        chapters={unlockedChapters}
         defaultTrackId={selectedTrack}
         defaultVolumeId={selectedVolumeId}
         onClose={() => setMockOpen(false)}
@@ -906,7 +1131,7 @@ export default function App() {
           isOpen={aiTutorOpen}
           onClose={() => setAiTutorOpen(false)}
           activeChapter={currentChapter}
-          allChapters={allowedChapters}
+          allChapters={unlockedChapters}
           pinnedQuestion={pinnedQuestion}
           autoPrompt={aiAutoPrompt}
           onConsumeAutoPrompt={() => setAiAutoPrompt(null)}
@@ -925,17 +1150,22 @@ export default function App() {
           }}
           allowEnglishAi={activePolicy.allowEnglishAi}
           allowSpeech={activePolicy.allowSpeech}
+          samjhoMode={state.samjhoMode}
         />
       )}
 
       <CommandPaletteModal
         isOpen={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        chapters={allowedChapters}
-        workbenches={allowedWorkbenches}
+        chapters={ALL_BOOK_CHAPTERS}
+        accessPolicy={activePolicy}
         allowAi={activePolicy.allowAi}
         onSelectChapter={openChapterById}
         onSelectWorkbench={openWorkbench}
+        onRequestUnlock={(title, reason) => {
+          setPaletteOpen(false);
+          setUnlockPrompt({ title, reason });
+        }}
         onOpenAiTutor={() => {
           if (!activePolicy.allowAi) return;
           setAiCoachMode(
@@ -955,6 +1185,13 @@ export default function App() {
         isOpen={aboutOpen}
         onClose={() => setAboutOpen(false)}
       />
+
+      <UnlockPreviewModal
+        itemTitle={unlockPrompt?.title ?? null}
+        reason={unlockPrompt?.reason}
+        onClose={() => setUnlockPrompt(null)}
+        onSwitchToFullPasscode={handleLockStudio}
+      />
       </div>
 
       {/* Constant-Theme Login / Account & Passcode Gates (Never affected by Day/Night toggle) */}
@@ -963,7 +1200,7 @@ export default function App() {
         canClose={Boolean(activeUser)}
         profiles={vault.profiles}
         activeUserId={vault.activeUserId}
-        totalChapters={allowedChapters.length}
+        totalChapters={unlockedChapters.length}
         legacyState={legacyState}
         onLoginOrCreateByName={handleLoginOrCreateByName}
         onSelectProfile={handleSelectProfile}

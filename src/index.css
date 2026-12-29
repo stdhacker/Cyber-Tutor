@@ -4,18 +4,18 @@
   :root,
   [data-theme="obsidian"] {
     color-scheme: dark;
-    --bg-canvas: #09090b;
-    --bg-panel: #111114;
-    --bg-elevated: #18181b;
-    --border-subtle: rgba(255, 255, 255, 0.09);
+    --bg-canvas: #0d1117;
+    --bg-panel: #161b22;
+    --bg-elevated: #1c222b;
+    --border-subtle: #272d36;
   }
 
   [data-theme="paper"] {
     color-scheme: light;
-    --bg-canvas: #f7f7f8;
+    --bg-canvas: #faf8f3;
     --bg-panel: #ffffff;
-    --bg-elevated: #efefef;
-    --border-subtle: rgba(9, 9, 11, 0.12);
+    --bg-elevated: #f3efe6;
+    --border-subtle: #e3ddd0;
   }
 
   * {
@@ -113,7 +113,8 @@
 }
 
 #studio-shell[data-theme="paper"] aside,
-#studio-shell[data-theme="paper"] header {
+#studio-shell[data-theme="paper"] header,
+#studio-shell[data-theme="paper"] footer {
   background-color: #ffffff !important;
   border-color: rgba(9, 9, 11, 0.11) !important;
   color: #09090b !important;
@@ -121,33 +122,55 @@
 
 #studio-shell[data-theme="paper"] .bg-\[\#05080f\],
 #studio-shell[data-theme="paper"] .bg-\[\#06090f\],
+#studio-shell[data-theme="paper"] .bg-\[\#060b16\],
+#studio-shell[data-theme="paper"] .bg-\[\#070b14\],
 #studio-shell[data-theme="paper"] .bg-\[\#070c17\],
 #studio-shell[data-theme="paper"] .bg-\[\#080d17\],
 #studio-shell[data-theme="paper"] .bg-\[\#09090b\],
 #studio-shell[data-theme="paper"] .bg-\[\#09090b\]\/95,
 #studio-shell[data-theme="paper"] .bg-\[\#0a0a0c\],
+#studio-shell[data-theme="paper"] .bg-\[\#0a101d\],
 #studio-shell[data-theme="paper"] .bg-\[\#0b0b0e\],
 #studio-shell[data-theme="paper"] .bg-\[\#0c0c0f\],
+#studio-shell[data-theme="paper"] .bg-\[\#0d1117\],
+#studio-shell[data-theme="paper"] .bg-\[\#0d1117\]\/95,
+#studio-shell[data-theme="paper"] .bg-\[\#090d13\],
+#studio-shell[data-theme="paper"] .bg-\[\#090d13\]\/95,
+#studio-shell[data-theme="paper"] .bg-\[\#161b22\],
+#studio-shell[data-theme="paper"] .bg-\[\#161b22\]\/90,
+#studio-shell[data-theme="paper"] .bg-\[\#111114\],
 #studio-shell[data-theme="paper"] .bg-zinc-950,
 #studio-shell[data-theme="paper"] .bg-zinc-950\/90,
 #studio-shell[data-theme="paper"] .bg-zinc-950\/80,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/70,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/75,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/70,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/60,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/50,
+#studio-shell[data-theme="paper"] .bg-zinc-950\/40,
 #studio-shell[data-theme="paper"] .bg-slate-950,
 #studio-shell[data-theme="paper"] .bg-slate-950\/90,
 #studio-shell[data-theme="paper"] .bg-slate-950\/85,
 #studio-shell[data-theme="paper"] .bg-slate-950\/75,
 #studio-shell[data-theme="paper"] .bg-slate-950\/70,
-#studio-shell[data-theme="paper"] .bg-slate-950\/60 {
+#studio-shell[data-theme="paper"] .bg-slate-950\/60,
+#studio-shell[data-theme="paper"] .bg-slate-950\/40,
+#studio-shell[data-theme="paper"] .bg-slate-950\/30 {
   background-color: #f4f4f5 !important;
 }
 
 #studio-shell[data-theme="paper"] .bg-zinc-900,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/90,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/80,
+#studio-shell[data-theme="paper"] .bg-zinc-900\/75,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/70,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/60,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/50,
+#studio-shell[data-theme="paper"] .bg-zinc-900\/45,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/40,
 #studio-shell[data-theme="paper"] .bg-zinc-900\/30,
+#studio-shell[data-theme="paper"] .bg-zinc-900\/20,
+#studio-shell[data-theme="paper"] .bg-\[\#0e0e12\],
 #studio-shell[data-theme="paper"] .bg-slate-900,
 #studio-shell[data-theme="paper"] .bg-slate-900\/85,
 #studio-shell[data-theme="paper"] .bg-slate-900\/80,
@@ -180,10 +203,17 @@
 #studio-shell[data-theme="paper"] aside select,
 #studio-shell[data-theme="paper"] main input,
 #studio-shell[data-theme="paper"] main select,
-#studio-shell[data-theme="paper"] main textarea {
+#studio-shell[data-theme="paper"] main textarea,
+#studio-shell[data-theme="paper"] [data-testid="ai-tutor-drawer"] input[type="text"],
+#studio-shell[data-theme="paper"] [data-testid="ai-tutor-drawer"] input[type="password"],
+#studio-shell[data-theme="paper"] [data-testid="ai-tutor-drawer"] input:not([type]) {
   background-color: #f4f4f5 !important;
   color: #09090b !important;
   border-color: rgba(9, 9, 11, 0.16) !important;
+}
+
+#studio-shell[data-theme="paper"] [data-testid="ai-tutor-drawer"] textarea {
+  color: #09090b !important;
 }
 
 #studio-shell[data-theme="paper"] input::placeholder,
@@ -196,16 +226,31 @@
 #studio-shell[data-theme="paper"] .bg-slate-800,
 #studio-shell[data-theme="paper"] .bg-slate-800\/90,
 #studio-shell[data-theme="paper"] .bg-slate-800\/80,
-#studio-shell[data-theme="paper"] .bg-slate-800\/70 {
+#studio-shell[data-theme="paper"] .bg-slate-800\/70,
+#studio-shell[data-theme="paper"] .bg-slate-800\/30,
+#studio-shell[data-theme="paper"] .hover\:bg-zinc-800:hover,
+#studio-shell[data-theme="paper"] .hover\:bg-zinc-900:hover,
+#studio-shell[data-theme="paper"] .hover\:bg-slate-800:hover {
   background-color: #e4e4e7 !important;
 }
 
+#studio-shell[data-theme="paper"] .hover\:text-white:hover,
+#studio-shell[data-theme="paper"] .hover\:text-zinc-200:hover {
+  color: #09090b !important;
+}
+
 #studio-shell[data-theme="paper"] .border-zinc-800,
+#studio-shell[data-theme="paper"] .border-zinc-800\/90,
+#studio-shell[data-theme="paper"] .border-zinc-800\/80,
+#studio-shell[data-theme="paper"] .border-zinc-800\/70,
+#studio-shell[data-theme="paper"] .border-zinc-800\/60,
 #studio-shell[data-theme="paper"] .border-zinc-700,
+#studio-shell[data-theme="paper"] .border-zinc-700\/80,
 #studio-shell[data-theme="paper"] .border-slate-800,
 #studio-shell[data-theme="paper"] .border-slate-800\/90,
 #studio-shell[data-theme="paper"] .border-slate-800\/80,
 #studio-shell[data-theme="paper"] .border-slate-800\/70,
+#studio-shell[data-theme="paper"] .border-slate-800\/40,
 #studio-shell[data-theme="paper"] .border-slate-700,
 #studio-shell[data-theme="paper"] .border-slate-700\/80,
 #studio-shell[data-theme="paper"] .border-white\/10,
@@ -267,6 +312,68 @@
   color: #6d28d9 !important;
 }
 
+/* Keep Visual Explorer self-contained dark blueprint readable in Day mode */
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-900,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-900\/80,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-900\/70,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-900\/60,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-900\/35 {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-950,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-950\/90,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-950\/80,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-950\/70,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .bg-slate-950\/60 {
+  background-color: rgba(2, 6, 23, 0.88) !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .border-slate-800,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .border-slate-700 {
+  border-color: rgba(51, 65, 85, 0.75) !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-white {
+  color: #ffffff !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-slate-100,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-slate-200 {
+  color: #e2e8f0 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-amber-100,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-amber-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-amber-300 {
+  color: #fde68a !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-emerald-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-emerald-300 {
+  color: #6ee7b7 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-blue-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-blue-300 {
+  color: #93c5fd !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-cyan-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-cyan-300 {
+  color: #67e8f9 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-teal-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-teal-300 {
+  color: #5eead4 !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-rose-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-rose-300 {
+  color: #fda4af !important;
+}
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-indigo-200,
+#studio-shell[data-theme="paper"] [data-testid="chapter-visual-explorer"] .text-indigo-300 {
+  color: #a5b4fc !important;
+}
+
 /* Packet Flow Dash Animation */
 @keyframes packetDash {
   to {
@@ -293,4 +400,95 @@
 
 .animate-pulse-ring {
   animation: pulseRing 2s ease-in-out infinite;
+}
+
+/* Focused Topic Visualizer Theme Tokens (Obsidian Night vs Warm Paper Day) */
+.visualizer-shell {
+  --viz-bg: #161b22;
+  --viz-surface: #0d1117;
+  --viz-surface-alt: #090d13;
+  --viz-border: #272d36;
+  --viz-text: #e6edf3;
+  --viz-muted: #8b949e;
+  --viz-accent: #3b82f6;
+  --viz-good: #3fb950;
+  --viz-warn: #d8a75c;
+  --viz-bad: #da7777;
+  background-color: var(--viz-bg);
+  color: var(--viz-text);
+  border-color: var(--viz-border);
+}
+
+#studio-shell[data-theme="paper"] .visualizer-shell {
+  --viz-bg: #faf8f3;
+  --viz-surface: #ffffff;
+  --viz-surface-alt: #f2efe8;
+  --viz-border: rgba(38, 50, 61, 0.16);
+  --viz-text: #26323d;
+  --viz-muted: #5a6772;
+  --viz-accent: #2563eb;
+  --viz-good: #1f7a58;
+  --viz-warn: #9a651b;
+  --viz-bad: #b44040;
+  background-color: var(--viz-bg) !important;
+  color: var(--viz-text) !important;
+  border-color: var(--viz-border) !important;
+}
+
+.visualizer-panel {
+  background-color: var(--viz-surface);
+  border-color: var(--viz-border);
+  color: var(--viz-text);
+}
+
+.visualizer-panel-alt {
+  background-color: var(--viz-surface-alt);
+  border-color: var(--viz-border);
+  color: var(--viz-text);
+}
+
+.visualizer-muted {
+  color: var(--viz-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-packet-dash,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+}
+
+/* Global Paper Day Mode semantic readability for inline Visualizer widgets and Recall Modal */
+#studio-shell[data-theme="paper"] .text-rose-200,
+#studio-shell[data-theme="paper"] .text-rose-300,
+#studio-shell[data-theme="paper"] .text-rose-400 {
+  color: #b91c1c !important;
+}
+
+#studio-shell[data-theme="paper"] .text-blue-200,
+#studio-shell[data-theme="paper"] .text-blue-300,
+#studio-shell[data-theme="paper"] .text-blue-400,
+#studio-shell[data-theme="paper"] .text-sky-200,
+#studio-shell[data-theme="paper"] .text-sky-300,
+#studio-shell[data-theme="paper"] .text-sky-400 {
+  color: #1d4ed8 !important;
+}
+
+#studio-shell[data-theme="paper"] .bg-emerald-500\/15 {
+  background-color: #ecfdf5 !important;
+}
+
+#studio-shell[data-theme="paper"] .bg-amber-500\/15 {
+  background-color: #fffbeb !important;
+}
+
+#studio-shell[data-theme="paper"] .bg-rose-500\/15,
+#studio-shell[data-theme="paper"] .bg-rose-500\/10,
+#studio-shell[data-theme="paper"] .bg-rose-500\/5 {
+  background-color: #fef2f2 !important;
+}
+
+#studio-shell[data-theme="paper"] .border-\[\#272d36\],
+#studio-shell[data-theme="paper"] .border-\[\#30363d\] {
+  border-color: #e3ddd0 !important;
 }

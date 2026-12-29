@@ -1,4 +1,5 @@
 import type { StudioState, UserAiPreferences, UserProfile, UserVaultStore } from '../types/studio';
+import { EMPTY_RECALL_VAULT, sanitizeRecallVault } from '../features/learning/recall/recallScheduler';
 
 export const VAULT_STORAGE_KEY = 'stdhacker-user-vault-v2';
 export const LEGACY_STATE_KEY = 'stdhacker-studio-state-v1';
@@ -8,11 +9,13 @@ export const DEFAULT_STUDIO_STATE: StudioState = {
   bookmarkedChapters: [],
   quizScores: {},
   notes: {},
-  samjhoMode: true,
+  samjhoMode: false,
+  samjhoDefaultV23Applied: true,
   theme: 'obsidian',
   readerFontSize: 'md',
   readerWidth: 'focused',
   studyDates: [],
+  recall: { cards: {}, mistakes: [] },
 };
 
 export const DEFAULT_USER_AI_PREFERENCES: UserAiPreferences = {
@@ -36,18 +39,21 @@ export function sanitizeState(raw?: Partial<StudioState> | null): StudioState {
       : 'md';
   const readerWidth =
     raw.readerWidth === 'focused' || raw.readerWidth === 'wide' ? raw.readerWidth : 'focused';
+  const samjhoDefaultV23Applied = Boolean(raw.samjhoDefaultV23Applied);
   return {
     completedChapters: Array.isArray(raw.completedChapters) ? raw.completedChapters : [],
     bookmarkedChapters: Array.isArray(raw.bookmarkedChapters) ? raw.bookmarkedChapters : [],
     quizScores: raw.quizScores && typeof raw.quizScores === 'object' ? raw.quizScores : {},
     notes: raw.notes && typeof raw.notes === 'object' ? raw.notes : {},
-    samjhoMode: raw.samjhoMode ?? true,
+    samjhoMode: samjhoDefaultV23Applied ? Boolean(raw.samjhoMode) : false,
+    samjhoDefaultV23Applied: true,
     theme,
     readerFontSize,
     readerWidth,
     studyDates: Array.isArray(raw.studyDates)
       ? raw.studyDates.filter((d) => typeof d === 'string').slice(-90)
       : [],
+    recall: raw.recall ? sanitizeRecallVault(raw.recall) : { ...EMPTY_RECALL_VAULT },
   };
 }
 

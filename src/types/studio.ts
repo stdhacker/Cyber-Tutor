@@ -1,3 +1,5 @@
+import type { RecallVaultState } from './learning';
+
 export type TrackId =
   | 'networking'
   | 'linux'
@@ -126,12 +128,7 @@ export type StudioThemeId = 'obsidian' | 'paper';
 export type ReaderFontSize = 'sm' | 'md' | 'lg';
 export type ReaderWidthMode = 'focused' | 'wide';
 
-export type AccessTierId =
-  | 'full'
-  | 'no-english'
-  | 'no-speech'
-  | 'no-ai-no-speech'
-  | 'net12-english';
+export type AccessTierId = 'full' | 'preview';
 
 export interface AccessPolicy {
   tierId: AccessTierId;
@@ -142,7 +139,12 @@ export interface AccessPolicy {
   allowEnglishAi: boolean;
   allowSpeech: boolean;
   allowedTracks: TrackId[];
+  /** Optional per-track unlocked volume whitelist (locked volumes remain visible with lock badge) */
   allowedVolumesByTrack?: Partial<Record<TrackId, string[]>>;
+  /** Optional cap on unlocked chapters inside each unlocked volume (e.g. 3 in Preview mode) */
+  maxChaptersPerVolume?: number;
+  /** Optional whitelist of unlocked lab workbenches (1 per book in Preview mode) */
+  unlockedWorkbenches?: WorkbenchId[];
 }
 
 export interface StudioState {
@@ -151,10 +153,12 @@ export interface StudioState {
   quizScores: Record<string, { correct: number; total: number }>;
   notes: Record<string, string>;
   samjhoMode: boolean;
+  samjhoDefaultV23Applied?: boolean;
   theme?: StudioThemeId;
   readerFontSize?: ReaderFontSize;
   readerWidth?: ReaderWidthMode;
   studyDates?: string[];
+  recall?: RecallVaultState;
 }
 
 export type AiProviderId =
