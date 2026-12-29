@@ -160,7 +160,7 @@ export function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/75 p-4 pt-16"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/75 p-4 pt-[max(3.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
       onClick={onClose}
     >
       <div

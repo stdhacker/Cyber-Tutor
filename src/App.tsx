@@ -914,7 +914,7 @@ export default function App() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="fixed inset-0 z-40 flex lg:hidden">
+            <div className="fixed inset-0 z-40 flex lg:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
               <div
                 className="fixed inset-0 bg-black/70 backdrop-blur-sm"
                 onClick={() => setMobileMenuOpen(false)}
@@ -1088,12 +1088,8 @@ export default function App() {
               hasPrev={siblingNav.hasPrev}
               hasNext={siblingNav.hasNext}
               readerFontSize={state.readerFontSize ?? 'md'}
-              readerWidth={state.readerWidth ?? 'focused'}
               onChangeReaderFontSize={(sz) =>
                 setState((s) => ({ ...s, readerFontSize: sz }))
-              }
-              onChangeReaderWidth={(w) =>
-                setState((s) => ({ ...s, readerWidth: w }))
               }
               allowAi={activePolicy.allowAi}
               allowSpeech={activePolicy.allowSpeech}

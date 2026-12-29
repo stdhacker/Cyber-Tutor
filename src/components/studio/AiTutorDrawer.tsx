@@ -458,7 +458,7 @@ export function AiTutorDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex justify-end bg-black/75"
+      className="fixed inset-0 z-[60] flex justify-end bg-black/75 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

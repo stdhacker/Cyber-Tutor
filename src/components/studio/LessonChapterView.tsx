@@ -29,7 +29,6 @@ import type {
   BookChapter,
   PinnedQuestion,
   ReaderFontSize,
-  ReaderWidthMode,
   WorkbenchId,
 } from '../../types/studio';
 import { speakAudioText } from '../../utils/audioPlayer';
@@ -57,9 +56,7 @@ interface LessonChapterViewProps {
   hasPrev: boolean;
   hasNext: boolean;
   readerFontSize?: ReaderFontSize;
-  readerWidth?: ReaderWidthMode;
   onChangeReaderFontSize?: (size: ReaderFontSize) => void;
-  onChangeReaderWidth?: (width: ReaderWidthMode) => void;
   allowAi?: boolean;
   allowSpeech?: boolean;
   recommendedWorkbenchUnlocked?: boolean;
@@ -91,9 +88,7 @@ export function LessonChapterView({
   hasPrev,
   hasNext,
   readerFontSize = 'md',
-  readerWidth = 'focused',
   onChangeReaderFontSize,
-  onChangeReaderWidth,
   allowAi = true,
   allowSpeech = true,
   recommendedWorkbenchUnlocked = true,
@@ -351,12 +346,12 @@ export function LessonChapterView({
         )
       )}
 
-      {/* TAB 1: Full Book Chapter (Focused Editorial Reader) */}
+      {/* TAB 1: Full Book Chapter */}
       {activeTab === 'theory' && (
         <div className="rounded-xl border border-[#272d36] bg-[#161b22] p-4 sm:p-6">
-          {/* Reader Comfort Bar (Font Size + Reading Width) */}
-          {(onChangeReaderFontSize || onChangeReaderWidth) && (
-            <div className="mx-auto mb-4 flex max-w-5xl flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5 text-[11px] text-zinc-400">
+          {/* Reader Comfort Bar (Font Size) */}
+          {onChangeReaderFontSize && (
+            <div className="mx-auto mb-4 flex max-w-4xl flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5 text-[11px] text-zinc-400">
               <span className="inline-flex items-center gap-2">
                 <span>Reader Comfort</span>
                 <span className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
@@ -364,58 +359,38 @@ export function LessonChapterView({
                 </span>
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                {onChangeReaderFontSize && (
-                  <div className="inline-flex items-center gap-0.5 rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
-                    {(['sm', 'md', 'lg'] as ReaderFontSize[]).map((sz) => (
-                      <button
-                        key={sz}
-                        type="button"
-                        data-testid={`font-size-${sz}`}
-                        aria-pressed={readerFontSize === sz}
-                        title={
-                          sz === 'sm'
-                            ? 'Compact text (13px)'
-                            : sz === 'lg'
-                            ? 'Large comfortable text (18px)'
-                            : 'Default text (15px)'
-                        }
-                        onClick={() => onChangeReaderFontSize(sz)}
-                        className={`rounded-md px-2.5 py-0.5 font-mono uppercase transition ${
-                          readerFontSize === sz
-                            ? 'bg-white font-semibold text-black'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {sz === 'sm' ? 'A-' : sz === 'md' ? 'A' : 'A+'}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {onChangeReaderWidth && (
-                  <div className="inline-flex items-center gap-0.5 rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
-                    {(['focused', 'wide'] as ReaderWidthMode[]).map((w) => (
-                      <button
-                        key={w}
-                        type="button"
-                        onClick={() => onChangeReaderWidth(w)}
-                        className={`rounded-md px-2.5 py-0.5 capitalize transition ${
-                          readerWidth === w
-                            ? 'bg-white font-semibold text-black'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {w}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="inline-flex items-center gap-0.5 rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
+                  {(['sm', 'md', 'lg'] as ReaderFontSize[]).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      data-testid={`font-size-${sz}`}
+                      aria-pressed={readerFontSize === sz}
+                      title={
+                        sz === 'sm'
+                          ? 'Compact text (13px)'
+                          : sz === 'lg'
+                          ? 'Large comfortable text (18px)'
+                          : 'Default text (15px)'
+                      }
+                      onClick={() => onChangeReaderFontSize(sz)}
+                      className={`rounded-md px-2.5 py-0.5 font-mono uppercase transition ${
+                        readerFontSize === sz
+                          ? 'bg-white font-semibold text-black'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {sz === 'sm' ? 'A-' : sz === 'md' ? 'A' : 'A+'}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
           <div
             data-reader-font={readerFontSize}
-            className={`mx-auto ${readerWidth === 'wide' ? 'max-w-5xl' : 'max-w-3xl'}`}
+            className="mx-auto max-w-4xl"
           >
             <MarkdownContent
               markdown={chapter.markdown}

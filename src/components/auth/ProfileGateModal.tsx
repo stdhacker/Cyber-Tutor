@@ -59,7 +59,7 @@ export function ProfileGateModal({
   };
 
   return (
-    <div className="auth-constant-surface fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4">
+    <div className="auth-constant-surface fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="w-full max-w-lg overflow-hidden rounded-xl border border-zinc-800 bg-[#0b0b0e] shadow-2xl">
         {/* Top Banner */}
         <div className="relative border-b border-zinc-800 bg-[#111114] px-6 py-4">

@@ -64,7 +64,7 @@ export function AppLockModal({ isOpen, onUnlock }: AppLockModalProps) {
   };
 
   return (
-    <div className="auth-constant-surface fixed inset-0 z-[90] flex items-center justify-center bg-[#09090b] p-4">
+    <div className="auth-constant-surface fixed inset-0 z-[90] flex items-center justify-center bg-[#09090b] p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-[#111114] p-6 shadow-2xl">
         <div className="flex flex-col items-center text-center">
           <StdHackerLogo className="h-11 w-11" />

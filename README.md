@@ -10,6 +10,8 @@
 
 [![Download StdHacker v3.0.0](https://img.shields.io/badge/Download_StdHacker_v3.0.0_(Windows_.exe)-16a34a?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stdhacker/Cyber-Tutor/releases/download/v3.0.0/StdHacker-v3.0.0-Portable.exe)
 
+[![Download StdHacker v3.0.0 APK](https://img.shields.io/badge/Download_StdHacker_v3.0.0_(Android_.apk)-15803d?style=for-the-badge&logo=android&logoColor=white)](https://github.com/stdhacker/Cyber-Tutor/releases/download/v3.0.0/StdHacker-v3.0.0-Android-Signed.apk)
+
 </div>
 
 ---
